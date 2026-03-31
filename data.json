@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "settings": {
+    "systemName": "药品管理系统",
+    "theme": "light",
+    "updatedAt": "2026-03-31T00:00:00.000Z"
+  },
+  "categories": [
+    "抗生素",
+    "解热镇痛",
+    "胃药"
+  ],
+  "forms": [
+    "胶囊",
+    "片剂",
+    "肠溶片"
+  ],
+  "medicines": [
+    {
+      "id": "med_1",
+      "name": "阿莫西林",
+      "type": "抗生素",
+      "form": "胶囊",
+      "tags": ["抗生素", "处方", "口服"],
+      "image": "",
+      "description": "用于敏感细菌感染等（示例数据）。",
+      "createdAt": "2026-03-30T10:10:10.000Z"
+    },
+    {
+      "id": "med_2",
+      "name": "布洛芬",
+      "type": "解热镇痛",
+      "form": "片剂",
+      "tags": ["解热镇痛", "止痛", "常用"],
+      "image": "",
+      "description": "缓解疼痛、退热（示例数据）。",
+      "createdAt": "2026-03-30T11:11:11.000Z"
+    },
+    {
+      "id": "med_3",
+      "name": "奥美拉唑",
+      "type": "胃药",
+      "form": "肠溶片",
+      "tags": ["抑酸", "胃药"],
+      "image": "",
+      "description": "抑制胃酸分泌（示例数据）。",
+      "createdAt": "2026-03-30T12:12:12.000Z"
+    }
+  ],
+  "users": [
+    {
+      "uid": "u_admin_1",
+      "email": "admin@example.com",
+      "password": "123456",
+      "role": "admin",
+      "displayName": "管理员",
+      "createdAt": "2026-03-31T00:00:00.000Z"
+    },
+    {
+      "uid": "u_user_1",
+      "email": "user@example.com",
+      "password": "123456",
+      "role": "user",
+      "displayName": "普通用户",
+      "createdAt": "2026-03-31T00:00:00.000Z"
+    }
+  ]
+}

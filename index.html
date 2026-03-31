@@ -1,0 +1,3012 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b6efd" />
+  <title>药品管理系统</title>
+  <style>
+    :root{
+      --bg:#f6f9ff;
+      --panel:#ffffff;
+      --text:#0f172a;
+      --muted:rgba(15,23,42,.65);
+      --primary:#0b6efd;
+      --primary2:#1d4ed8;
+      --border:rgba(15,23,42,.12);
+      --shadow:0 10px 30px rgba(2,6,23,.10);
+      --shadow2:0 6px 18px rgba(2,6,23,.10);
+      --chip:rgba(11,110,253,.10);
+      --chipText:#0b6efd;
+      --danger:#ef4444;
+      --dangerBg:rgba(239,68,68,.10);
+      --radius:16px;
+      --radius2:22px;
+    }
+    body[data-theme="dark"]{
+      --bg:#070b14;
+      --panel:#0e1629;
+      --text:#e8f0ff;
+      --muted:rgba(232,240,255,.65);
+      --border:rgba(232,240,255,.14);
+      --shadow:0 12px 34px rgba(0,0,0,.40);
+      --shadow2:0 8px 22px rgba(0,0,0,.35);
+      --chip:rgba(56,189,248,.12);
+      --chipText:#38bdf8;
+      --dangerBg:rgba(239,68,68,.16);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+      background:
+        radial-gradient(900px 500px at 20% -10%, rgba(11,110,253,.20), transparent 60%),
+        radial-gradient(700px 500px at 90% 10%, rgba(29,78,216,.18), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    .app-shell{
+      height:100vh;
+      max-width:480px;
+      margin:0 auto;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      padding-bottom:calc(72px + env(safe-area-inset-bottom));
+    }
+
+    header.topbar{
+      padding:14px 16px 10px;
+      position:sticky;
+      top:0;
+      z-index:10;
+      background:linear-gradient(to bottom, rgba(11,110,253,.10), rgba(11,110,253,0));
+      backdrop-filter:blur(10px);
+      display:none;
+    }
+    .topbar-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .logo{
+      width:34px; height:34px;
+      border-radius:12px;
+      background:linear-gradient(135deg,var(--primary),var(--primary2));
+      box-shadow:0 10px 24px rgba(11,110,253,.25);
+      position:relative; flex:0 0 auto;
+    }
+    .logo:before{
+      content:"";
+      position:absolute;
+      inset:9px 10px 9px 10px;
+      border:2px solid rgba(255,255,255,.92);
+      border-radius:10px 10px 14px 14px;
+      transform:rotate(6deg);
+    }
+    .brand-text{ display:flex; flex-direction:column; min-width:0; }
+    .brand-name{
+      font-weight:900;
+      letter-spacing:.2px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      line-height:1.15;
+    }
+    .brand-sub{
+      margin-top:2px;
+      font-size:12px; color:var(--muted);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      line-height:1.2;
+    }
+
+    .pill{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.55);
+      box-shadow:0 8px 18px rgba(0,0,0,.05);
+      display:flex; gap:8px; align-items:center;
+      max-width:160px;
+    }
+    body[data-theme="dark"] .pill{ background:rgba(255,255,255,.03); box-shadow:none; }
+    .pill .role-dot{
+      width:10px; height:10px; border-radius:50%;
+      background:var(--primary);
+      flex:0 0 auto;
+      box-shadow:0 0 0 4px rgba(11,110,253,.18);
+    }
+    .pill .pill-text{ display:flex; flex-direction:column; min-width:0; line-height:1.1; }
+    .pill .pill-top{ font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pill .pill-bottom{ font-size:12px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    .btn{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.65);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:800;
+      cursor:pointer;
+      transition:transform .08s ease, background .2s ease, border-color .2s ease;
+      box-shadow:0 10px 20px rgba(0,0,0,.05);
+      user-select:none;
+    }
+    body[data-theme="dark"] .btn{ background:rgba(255,255,255,.04); box-shadow:none; }
+    .btn:active{ transform:scale(.98); }
+    .btn-primary{
+      border-color:rgba(11,110,253,.35);
+      background:linear-gradient(135deg,var(--primary),var(--primary2));
+      color:#fff;
+      box-shadow:0 14px 26px rgba(11,110,253,.25);
+    }
+    .btn-ghost{ background:transparent; box-shadow:none; }
+    .btn-danger{
+      border-color:rgba(239,68,68,.40);
+      background:var(--dangerBg);
+      color:var(--danger);
+      box-shadow:none;
+    }
+    .btn-small{
+      padding:8px 10px;
+      border-radius:12px;
+      font-size:12px;
+      font-weight:900;
+      box-shadow:none;
+    }
+
+    .btn-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+
+    main{
+      flex:1 1 auto;
+      overflow:auto;
+      padding:12px 14px 20px;
+      scroll-behavior:smooth;
+    }
+
+    .fade-in{ animation:fadeIn .24s ease both; }
+    @keyframes fadeIn{
+      from{ opacity:0; transform:translateY(6px); }
+      to{ opacity:1; transform:translateY(0); }
+    }
+
+    .center-card{
+      margin:10px 0 14px;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius2);
+      box-shadow:var(--shadow);
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .center-card:before{
+      content:"";
+      position:absolute;
+      inset:-2px -2px auto -2px;
+      height:80px;
+      background:radial-gradient(500px 90px at 40% 0%, rgba(11,110,253,.30), transparent 60%);
+      pointer-events:none;
+    }
+    .center-card > *{ position:relative; z-index:1; }
+
+    .title{ margin:0 0 4px; font-size:16px; font-weight:950; letter-spacing:.2px; }
+    .subtitle{ margin:0 0 12px; color:var(--muted); font-size:12px; line-height:1.5; }
+
+    label{
+      font-size:12px; color:var(--muted); font-weight:900;
+      margin-bottom:6px; display:block;
+    }
+    .field{
+      width:100%;
+      background:rgba(255,255,255,.55);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 12px;
+      outline:none;
+      color:var(--text);
+      font-size:14px;
+      box-shadow:0 10px 18px rgba(0,0,0,.03);
+      transition:border-color .2s ease, background .2s ease;
+    }
+    body[data-theme="dark"] .field{ background:rgba(255,255,255,.04); box-shadow:none; }
+    .field:focus{
+      border-color:rgba(11,110,253,.45);
+      background:rgba(11,110,253,.06);
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .divider{ height:1px; background:var(--border); margin:12px 0; }
+    .hint{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+      font-weight:900;
+    }
+    .notice{
+      background:rgba(11,110,253,.06);
+      border:1px solid rgba(11,110,253,.20);
+      border-radius:16px;
+      padding:10px 12px;
+      color:var(--muted);
+      font-weight:900;
+      font-size:12px;
+      line-height:1.5;
+    }
+    .empty{
+      padding:14px;
+      text-align:center;
+      color:var(--muted);
+      font-weight:900;
+      font-size:12px;
+    }
+
+    /* Bottom nav (fixed) */
+    .bottom-nav{
+      position:fixed;
+      left:0; right:0; bottom:0;
+      max-width:480px;
+      margin:0 auto;
+      z-index:20;
+      padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.70);
+      border-top:1px solid var(--border);
+      backdrop-filter:blur(14px);
+      display:none;
+    }
+    body[data-theme="dark"] .bottom-nav{ background:rgba(14,22,41,.85); }
+    .nav-row{ display:flex; justify-content:space-between; gap:10px; }
+    .tab-btn{
+      flex:1 1 0;
+      border:0;
+      background:transparent;
+      color:var(--muted);
+      padding:10px 8px;
+      border-radius:16px;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:6px;
+      font-weight:950;
+      user-select:none;
+      transition:background .2s ease,color .2s ease, transform .08s ease;
+    }
+    .tab-btn:active{ transform:scale(.99); }
+    .tab-btn.active{
+      background:rgba(11,110,253,.10);
+      color:var(--primary);
+    }
+    .tab-ico{ width:24px; height:24px; fill:currentColor; opacity:.95; }
+    .tab-label{ font-size:12px; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:86px; }
+
+    /* Search */
+    .search-bar{ display:flex; gap:10px; align-items:center; margin-top:8px; }
+    .search-bar .field{ flex:1 1 auto; }
+    .cards-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+
+    .drug-card{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow2);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height:168px;
+      cursor:pointer;
+      transition:transform .10s ease, border-color .2s ease;
+    }
+    .drug-card:active{ transform:scale(.99); }
+    .drug-card:hover{ border-color:rgba(11,110,253,.35); }
+    .drug-img{
+      height:78px;
+      background:linear-gradient(135deg, rgba(11,110,253,.10), rgba(29,78,216,.08));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    .drug-img img{
+      width:100%; height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .drug-body{
+      padding:10px 10px 10px;
+      display:flex;
+      flex-direction:column;
+      gap:7px;
+      flex:1 1 auto;
+    }
+    .drug-name{
+      font-weight:950;
+      font-size:13px;
+      line-height:1.2;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .drug-meta{ min-height:44px; display:flex; flex-direction:column; gap:4px; }
+    .meta-line{ font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .chip{
+      display:inline-flex;
+      padding:6px 10px;
+      border-radius:999px;
+      background:var(--chip);
+      color:var(--chipText);
+      font-weight:950;
+      font-size:11px;
+      width:fit-content;
+      max-width:100%;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      border:1px solid rgba(11,110,253,.18);
+    }
+
+    /* List split view */
+    .split{
+      display:grid;
+      grid-template-columns:140px 1fr;
+      gap:12px;
+      margin-top:8px;
+      align-items:start;
+    }
+    .cat-nav{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow2);
+      overflow:hidden;
+      position:sticky;
+      top:0;
+      height:calc(100vh - 240px);
+    }
+    .cat-top{
+      padding:10px 10px 8px;
+      font-weight:950;
+      font-size:12px;
+      color:var(--muted);
+      border-bottom:1px solid var(--border);
+      background:rgba(11,110,253,.06);
+    }
+    .cat-list{ overflow:auto; padding:8px; max-height:100%; }
+    .cat-item{
+      width:100%;
+      border:1px solid transparent;
+      border-radius:14px;
+      padding:9px 8px;
+      cursor:pointer;
+      background:transparent;
+      color:var(--muted);
+      font-weight:950;
+      font-size:12px;
+      text-align:left;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      transition:background .2s ease,border-color .2s ease,color .2s ease;
+      margin-bottom:6px;
+    }
+    .cat-item.active{
+      background:rgba(11,110,253,.10);
+      border-color:rgba(11,110,253,.30);
+      color:var(--primary);
+    }
+    .cat-count{
+      font-size:11px;
+      color:var(--muted);
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:4px 8px;
+      background:rgba(255,255,255,.55);
+      flex:0 0 auto;
+    }
+    body[data-theme="dark"] .cat-count{ background:rgba(255,255,255,.03); }
+
+    /* Modal */
+    .modal-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(2,6,23,.60);
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      z-index:100;
+      padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    }
+    .modal{
+      width:100%;
+      max-width:480px;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:22px;
+      box-shadow:0 30px 70px rgba(0,0,0,.35);
+      overflow:hidden;
+      transform:translateY(20px);
+      opacity:0;
+      transition:transform .2s ease, opacity .2s ease;
+      max-height:calc(100vh - 24px);
+      display:flex;
+      flex-direction:column;
+    }
+    .modal.open{ transform:translateY(0); opacity:1; }
+    .modal-header{
+      padding:12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(to bottom, rgba(11,110,253,.08), transparent);
+    }
+    .modal-title{ font-weight:950; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .modal-body{ padding:14px; overflow:auto; }
+    .modal-actions{
+      padding:12px 14px;
+      border-top:1px solid var(--border);
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      background:rgba(11,110,253,.03);
+    }
+
+    .detail-img{
+      width:100%;
+      max-height:220px;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:rgba(11,110,253,.06);
+    }
+    .detail-img img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .detail-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .kv{
+      background:rgba(11,110,253,.05);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:10px;
+    }
+    .kv .k{ color:var(--muted); font-size:11px; font-weight:950; margin-bottom:6px; }
+    .kv .v{ font-size:13px; font-weight:950; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    textarea.field{ resize:none; }
+
+    .image-preview{
+      width:100%;
+      height:120px;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:rgba(11,110,253,.06);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .image-preview img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    /* Loading */
+    .loading-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(2,6,23,.42);
+      display:none;
+      z-index:200;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+    .loading-card{
+      width:100%;
+      max-width:320px;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:20px;
+      box-shadow:0 30px 80px rgba(0,0,0,.35);
+      padding:16px;
+      text-align:center;
+    }
+    .spinner{
+      width:44px; height:44px;
+      border-radius:50%;
+      border:3px solid rgba(11,110,253,.18);
+      border-top-color:rgba(11,110,253,.95);
+      margin:6px auto 12px;
+      animation:spin .75s linear infinite;
+    }
+    @keyframes spin{ to{ transform:rotate(360deg); } }
+    .loading-text{ font-weight:950; font-size:13px; line-height:1.4; }
+
+    /* Admin lists */
+    .section{
+      margin-top:14px;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius2);
+      box-shadow:var(--shadow2);
+      overflow:hidden;
+    }
+    .section-head{
+      padding:12px 14px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(to bottom, rgba(11,110,253,.08), transparent);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .section-title{ font-weight:950; font-size:14px; }
+    .section-body{ padding:14px; }
+
+    .medicine-admin-row{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:space-between;
+      border:1px solid var(--border);
+      background:rgba(11,110,253,.04);
+      border-radius:18px;
+      padding:12px;
+      margin-bottom:10px;
+    }
+    .row-title{
+      font-weight:950;
+      font-size:13px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      max-width:240px;
+    }
+    .row-sub{
+      margin-top:6px;
+      display:flex; gap:8px; flex-wrap:wrap;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:900;
+    }
+
+    .toggle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background:rgba(11,110,253,.05);
+      border:1px solid var(--border);
+      padding:10px 12px;
+      border-radius:16px;
+    }
+    .toggle .t-left{ min-width:0; }
+    .toggle .t-title{ font-weight:950; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .toggle .t-sub{ margin-top:4px; color:var(--muted); font-weight:900; font-size:12px; line-height:1.3; }
+    .switch{
+      position:relative;
+      width:44px; height:28px;
+      background:rgba(15,23,42,.12);
+      border:1px solid var(--border);
+      border-radius:999px;
+      cursor:pointer;
+      flex:0 0 auto;
+    }
+    body[data-theme="dark"] .switch{ background:rgba(255,255,255,.07); }
+    .switch::after{
+      content:"";
+      position:absolute;
+      top:3px; left:3px;
+      width:22px; height:22px;
+      border-radius:50%;
+      background:#fff;
+      box-shadow:0 12px 22px rgba(0,0,0,.20);
+      transition:transform .18s ease, background .18s ease;
+    }
+    .switch.on{
+      background:rgba(11,110,253,.22);
+      border-color:rgba(11,110,253,.35);
+    }
+    .switch.on::after{
+      transform:translateX(16px);
+      background:rgba(11,110,253,.95);
+    }
+
+    @media (max-width:420px){
+      .split{ grid-template-columns:122px 1fr; }
+      .row-title{ max-width:195px; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="app-shell" id="appShell">
+    <header class="topbar" id="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="brand-text">
+            <div class="brand-name" id="systemName">药品管理系统</div>
+            <div class="brand-sub" id="userSub">未登�?/div>
+          </div>
+        </div>
+        <div class="topbar-actions" style="display:flex; align-items:center; gap:10px;">
+          <div class="pill" title="当前权限">
+            <span class="role-dot" id="roleDot"></span>
+            <div class="pill-text">
+              <div class="pill-top">权限</div>
+              <div class="pill-bottom" id="roleText">guest</div>
+            </div>
+          </div>
+          <button class="btn btn-small btn-ghost" id="btnSignOut" type="button" style="display:none;">退�?/button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- LOGIN -->
+      <div id="viewLogin" class="fade-in" style="display:block;">
+        <div class="center-card">
+          <div class="title">登录</div>
+          <div class="subtitle">纯前端本地数据（不使用数据库）。支持邮�?游客/Google 模拟登录�?/div>
+
+          <div class="form" style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label for="email">邮箱</label>
+              <input class="field" id="email" type="email" placeholder="admin@example.com" autocomplete="email" />
+            </div>
+            <div>
+              <label for="password">密码</label>
+              <input class="field" id="password" type="password" placeholder="123456" autocomplete="current-password" />
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; margin-top:-4px;">
+              <input id="rememberCreds" type="checkbox" style="width:18px; height:18px;"/>
+              <div class="hint" style="margin:0; white-space:nowrap;">记住账号密码并自动登�?/div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btnEmailLogin" type="button">邮箱登录</button>
+              <button class="btn" id="btnGoogleLogin" type="button">Google 快捷登录</button>
+            </div>
+            <div class="divider"></div>
+            <div class="notice">
+              账号演示：`admin@example.com / 123456`（admin）；`user@example.com / 123456`（user�?
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btnAnonymousLogin" type="button">继续作为游客</button>
+            </div>
+            <div class="hint" id="loginMsg" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div id="viewSearch" class="fade-in" style="display:none;">
+        <div class="center-card" style="padding:14px;">
+          <div class="title">药品查找</div>
+          <div class="subtitle">实时模糊搜索：名�?/ 标签 / 分类(type)�?/div>
+
+          <div class="search-bar">
+            <input class="field" id="searchInput" type="search" placeholder="输入关键词，如：阿莫西林、胶囊、抗生素" />
+            <button class="btn btn-small" id="btnSearchClear" type="button">清空</button>
+          </div>
+          <div class="hint" id="searchHint" style="margin-top:10px;">实时搜索�?..</div>
+        </div>
+
+        <div class="cards-grid" id="searchResults"></div>
+        <div id="searchEmpty" class="empty" style="display:none;">暂无匹配药品�?/div>
+      </div>
+
+      <!-- LIST -->
+      <div id="viewList" class="fade-in" style="display:none;">
+        <div class="center-card" style="padding:14px;">
+          <div class="title">药品列表</div>
+          <div class="subtitle">左侧分类可滚动，右侧卡片点击查看详情�?/div>
+        </div>
+
+        <div class="split">
+          <aside class="cat-nav">
+            <div class="cat-top">分类导航</div>
+            <div class="cat-list" id="categoryNav"></div>
+          </aside>
+          <section>
+            <div class="cards-grid" id="medicineGrid"></div>
+            <div id="listEmpty" class="empty" style="display:none; margin-top:14px;">暂无药品�?/div>
+          </section>
+        </div>
+      </div>
+
+      <!-- PROFILE / ADMIN -->
+      <div id="viewProfile" class="fade-in" style="display:none;">
+        <div class="center-card">
+          <div class="title">我的管理</div>
+          <div class="subtitle">角色控制：guest / user / admin�?/div>
+          <div class="hint" id="profileInfo"></div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn btn-small btn-danger" type="button" id="btnSignOut2">退出登�?/button>
+          </div>
+          <div id="adminPanel" style="display:none;">
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="btn btn-small btn-primary" id="btnAddMedicineTop" type="button">新增药品</button>
+              <button class="btn btn-small" id="btnOpenQuickAdd" type="button">快速添�?/button>
+            </div>
+          </div>
+          <div id="nonAdminNotice" class="notice" style="display:none; margin-top:12px;">
+            你不�?`admin`。当前只允许查看与搜索；增删改与分类管理仅管理员可用�?
+          </div>
+        </div>
+
+        <div id="adminOnlyArea" style="display:none;">
+          <!-- Medicine CRUD -->
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title">药品管理（增删改查）</div>
+              <div class="btn-row">
+                <button class="btn btn-small" type="button" id="btnAddMedicineTop2">添加药品</button>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="search-bar" style="margin-top:0;">
+                <input class="field" id="adminMedicineSearch" type="search" placeholder="管理员搜索：名称/标签/分类" />
+                <button class="btn btn-small" id="btnAdminSearchClear" type="button">清空</button>
+              </div>
+              <div id="adminMedicinesList" style="margin-top:12px;"></div>
+              <div id="adminMedicinesEmpty" class="empty" style="display:none;">暂无药品数据�?/div>
+            </div>
+          </div>
+
+          <!-- Category Management -->
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title">分类管理</div>
+              <div class="btn-row">
+                <button class="btn btn-small btn-ghost" type="button" id="btnRefreshCategories">刷新分类</button>
+              </div>
+            </div>
+            <div class="section-body">
+              <div style="display:flex; flex-direction:column; gap:10px; margin-top:0;">
+                <div>
+                  <label for="newCategory">添加分类</label>
+                  <input class="field" id="newCategory" type="text" placeholder="例如：抗生素" />
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-small" id="btnAddCategory" type="button">添加分类</button>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="hint" style="margin-top:0;">删除分类不会删除 medicines；若某药�?type 不在分类列表中，将显示在“其它”中�?/div>
+              <div id="categoryAdminList" style="margin-top:12px;"></div>
+              <div id="categoryAdminEmpty" class="empty" style="display:none;">暂无分类�?/div>
+            </div>
+          </div>
+
+          <!-- Form Management -->
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title">剂型管理</div>
+              <div class="btn-row">
+                <button class="btn btn-small btn-ghost" type="button" id="btnRefreshForms">刷新剂型</button>
+              </div>
+            </div>
+            <div class="section-body">
+              <div style="display:flex; flex-direction:column; gap:10px; margin-top:0;">
+                <div>
+                  <label for="newForm">添加剂型</label>
+                  <input class="field" id="newForm" type="text" placeholder="例如：胶�? />
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-small" id="btnAddForm" type="button">添加剂型</button>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="hint" style="margin-top:0;">重命名会更新所有已存在 medicines �?`form` 字段�?/div>
+              <div id="formAdminList" style="margin-top:12px;"></div>
+              <div id="formAdminEmpty" class="empty" style="display:none;">暂无剂型�?/div>
+            </div>
+          </div>
+
+          <!-- Batch Import -->
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title">批量导入（重点）</div>
+              <div class="btn-row">
+                <button class="btn btn-small btn-ghost" type="button" id="btnLoadImportExample">填充示例</button>
+              </div>
+            </div>
+            <div class="section-body">
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div>
+                  <label for="batchText">粘贴文本（每行：名称  剂型(form)  分类(type)  [可选：标签...]�?/label>
+                  <textarea class="field" id="batchText" rows="7" placeholder="示例�?
+阿莫西林 胶囊 抗生�?
+布洛�?片剂 解热镇痛
+"></textarea>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-small" id="btnPreviewBatch" type="button">解析预览</button>
+                  <button class="btn btn-danger btn-small" id="btnCommitBatch" type="button">开始导�?/button>
+                </div>
+                <div class="notice" id="batchNotice">
+                  解析规则：空行跳过；按空�?逗号/中文空格/分号分割；至�?3 �?=> `name=tokens[0]`，`form=tokens[1]`，`type=tokens[2]`，其余作�?tags�?
+                  额外：导入时自动把缺失的分类写入分类列表�?
+                </div>
+                <div class="hint" style="margin-top:0;">预览结果（最多展示前 20 条）�?/div>
+                <div id="batchPreviewList" style="margin-top:12px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Settings -->
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title">系统设置</div>
+              <div class="btn-row">
+                <button class="btn btn-small" type="button" id="btnSaveSettings">保存设置</button>
+              </div>
+            </div>
+            <div class="section-body">
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <label for="settingsName">系统名称（显示在顶部�?/label>
+                  <input class="field" id="settingsName" type="text" placeholder="例如：社区药品管理系�? />
+                </div>
+                <div class="toggle">
+                  <div style="min-width:0;">
+                    <div class="t-title">主题切换</div>
+                    <div class="t-sub">浅色 / 深色（保存后全局生效�?/div>
+                  </div>
+                  <div class="switch" id="themeSwitch" role="switch" aria-checked="false" tabindex="0"></div>
+                </div>
+                <div class="notice">
+                  设定保存在本地数据文件（`data.json` 或导�?选择�?JSON 文件）中�?
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data file actions (admin + non-admin) -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">本地数据文件</div>
+            <div class="btn-row">
+              <button class="btn btn-small btn-ghost" id="btnResetFromSeed" type="button">重载种子 data.json</button>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="notice">
+              说明：浏览器不能自动写入当前目录。你可以选择一�?`.json` 文件做“保存回写”；或通过“导�?导入”进行数据迁移�?
+            </div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="btn btn-small" id="btnPickSaveFile" type="button">选择保存文件（可写回�?/button>
+              <button class="btn btn-small" id="btnExportData" type="button">导出当前数据</button>
+              <button class="btn btn-small" id="btnImportData" type="button">导入数据</button>
+            </div>
+            <input type="file" id="fileImportEl" accept="application/json" style="display:none;" />
+            <div class="hint" id="fileStatus" style="margin-top:12px;">当前：未选择保存文件（增删改将仅写入 localStorage）�?/div>
+          </div>
+        </div>
+
+        <!-- GitHub Sync -->
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">GitHub 同步（可选）</div>
+            <div class="btn-row">
+              <button class="btn btn-small btn-ghost" type="button" id="btnGithubPull">�?GitHub 拉取覆盖</button>
+            </div>
+          </div>
+          <div class="section-body">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <input id="githubEnable" type="checkbox" style="width:18px; height:18px;" />
+                <div class="hint" style="margin:0; white-space:nowrap;">启用 GitHub 同步</div>
+              </div>
+
+              <div>
+                <label for="githubRepoInput">仓库（owner/repo�?/label>
+                <input class="field" id="githubRepoInput" type="text" placeholder="例如：e-ai/drug-app" />
+              </div>
+
+              <div>
+                <label for="githubTokenInput">写入 Token（PAT，必填；只用于写回）</label>
+                <input class="field" id="githubTokenInput" type="password" placeholder="�?GitHub 创建�?Personal Access Token" />
+                <div class="hint" style="margin-top:6px;">注意：Token 会保存在本地浏览器（localStorage）。请勿泄露�?/div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="githubBranchInput">分支</label>
+                  <input class="field" id="githubBranchInput" type="text" value="main" />
+                </div>
+                <div>
+                  <label for="githubPathInput">数据文件路径</label>
+                  <input class="field" id="githubPathInput" type="text" value="data.json" />
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:10px;">
+                <input id="githubAutoSyncInput" type="checkbox" style="width:18px; height:18px;" checked />
+                <div class="hint" style="margin:0; white-space:nowrap;">自动同步：每次保�?导入后推送到 GitHub</div>
+              </div>
+
+              <div class="btn-row" style="margin-top:4px;">
+                <button class="btn btn-primary btn-small" type="button" id="btnGithubSaveConfig">保存同步设置</button>
+                <button class="btn btn-small" type="button" id="btnGithubSyncNow">保存并同�?/button>
+              </div>
+
+              <div class="hint" id="githubStatus" style="margin-top:2px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">详情</div>
+        <button class="btn btn-small btn-ghost" id="btnModalClose" type="button">关闭</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-overlay" id="loadingOverlay" aria-hidden="true">
+    <div class="loading-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="loading-text" id="loadingText">加载�?..</div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav" id="bottomNav">
+    <div class="nav-row">
+      <button class="tab-btn active" id="tabSearch" type="button" data-tab="search">
+        <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.621 10.79l4.294 4.293 1.414-1.414-4.293-4.294A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"></path></svg>
+        <div class="tab-label">药品查找</div>
+      </button>
+      <button class="tab-btn" id="tabList" type="button" data-tab="list">
+        <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h14v2H7V4Zm0 6h14v2H7v-2Zm0 6h14v2H7v-2ZM3 4h2v2H3V4Zm0 6h2v2H3v-2Zm0 6h2v2H3v-2Z"></path></svg>
+        <div class="tab-label">药品列表</div>
+      </button>
+      <button class="tab-btn" id="tabProfile" type="button" data-tab="profile">
+        <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.418 0-8 2.239-8 5v1h16v-1c0-2.761-3.582-5-8-5Z"></path></svg>
+        <div class="tab-label">我的管理</div>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /***********************
+     * 默认数据（用于本�?离线�?
+     ***********************/
+    const DEFAULT_DATA = {
+      "version": 1,
+      "settings": { "systemName": "药品管理系统", "theme": "light", "updatedAt": "2026-03-31T00:00:00.000Z" },
+      "categories": ["抗生�?,"解热镇痛","胃药"],
+      "forms": ["胶囊","片剂","肠溶�?],
+      "medicines": [
+        { "id":"med_1","name":"阿莫西林","type":"抗生�?,"form":"胶囊","tags":["抗生�?,"处方","口服"],"image":"","description":"用于敏感细菌感染等（示例数据）�?,"createdAt":"2026-03-30T10:10:10.000Z" },
+        { "id":"med_2","name":"布洛�?,"type":"解热镇痛","form":"片剂","tags":["解热镇痛","止痛","常用"],"image":"","description":"缓解疼痛、退热（示例数据）�?,"createdAt":"2026-03-30T11:11:11.000Z" },
+        { "id":"med_3","name":"奥美拉唑","type":"胃药","form":"肠溶�?,"tags":["抑酸","胃药"],"image":"","description":"抑制胃酸分泌（示例数据）�?,"createdAt":"2026-03-30T12:12:12.000Z" }
+      ],
+      "users": [
+        { "uid":"u_admin_1","email":"admin@example.com","password":"123456","role":"admin","displayName":"管理�?,"createdAt":"2026-03-31T00:00:00.000Z" },
+        { "uid":"u_user_1","email":"user@example.com","password":"123456","role":"user","displayName":"普通用�?,"createdAt":"2026-03-31T00:00:00.000Z" }
+      ]
+    };
+
+    /***********************
+     * 缓存（加速加载）
+     ***********************/
+    const CACHE_PREFIX = "drug_mgmt_spa_local_v1_";
+    const CACHE_STATE_KEY = CACHE_PREFIX + "state";
+    const CACHE_SESSION_KEY = CACHE_PREFIX + "session";
+    const CACHE_REMEMBER_KEY = CACHE_PREFIX + "rememberCreds";
+    const CACHE_GITHUB_CONFIG_KEY = CACHE_PREFIX + "githubConfig";
+
+    function loadRememberedCreds(){
+      try{
+        const raw = localStorage.getItem(CACHE_REMEMBER_KEY);
+        if(!raw) return null;
+        const obj = JSON.parse(raw);
+        if(obj && obj.email && obj.password) return obj;
+      }catch(_){}
+      return null;
+    }
+
+    function saveRememberedCreds({ email, password }){
+      try{
+        if(!email || !password) {
+          localStorage.removeItem(CACHE_REMEMBER_KEY);
+          return;
+        }
+        localStorage.setItem(CACHE_REMEMBER_KEY, JSON.stringify({ email, password }));
+      }catch(_){}
+    }
+
+    function clearRememberedCreds(){
+      try{ localStorage.removeItem(CACHE_REMEMBER_KEY); }catch(_){}
+    }
+
+    const state = {
+      version: 1,
+      settings: { systemName: "药品管理系统", theme: "light", updatedAt: new Date().toISOString() },
+      categories: [],
+      forms: [],
+      medicines: [],
+      users: [],
+      github: {
+        enabled: false,
+        ownerRepo: "",
+        token: "",
+        branch: "main",
+        path: "data.json",
+        autoSync: true,
+        // sync runtime
+        lastPushedHash: "",
+        syncing: false,
+        lastSyncAt: null
+      },
+      // UI state
+      selectedCategory: "全部",
+      searchQuery: "",
+      session: null,
+      saveFileHandle: null,
+      saveFileName: null
+    };
+
+    function loadGitHubConfig(){
+      try{
+        const raw = localStorage.getItem(CACHE_GITHUB_CONFIG_KEY);
+        if(!raw) return;
+        const obj = JSON.parse(raw);
+        if(!obj || typeof obj !== "object") return;
+        if(typeof obj.enabled === "boolean") state.github.enabled = obj.enabled;
+        if(typeof obj.ownerRepo === "string") state.github.ownerRepo = obj.ownerRepo;
+        if(typeof obj.token === "string") state.github.token = obj.token;
+        if(typeof obj.branch === "string" && obj.branch.trim()) state.github.branch = obj.branch.trim();
+        if(typeof obj.path === "string" && obj.path.trim()) state.github.path = obj.path.trim();
+        if(typeof obj.autoSync === "boolean") state.github.autoSync = obj.autoSync;
+      }catch(_){}
+    }
+
+    function saveGitHubConfig(){
+      try{
+        const payload = {
+          enabled: !!state.github.enabled,
+          ownerRepo: String(state.github.ownerRepo || "").trim(),
+          token: String(state.github.token || ""),
+          branch: String(state.github.branch || "main").trim() || "main",
+          path: String(state.github.path || "data.json").trim() || "data.json",
+          autoSync: !!state.github.autoSync
+        };
+        localStorage.setItem(CACHE_GITHUB_CONFIG_KEY, JSON.stringify(payload));
+      }catch(_){}
+    }
+
+    function encodeURIComponentPath(p){
+      return String(p || "").split("/").map(s => encodeURIComponent(s)).join("/");
+    }
+
+    function utf8ToBase64(str){
+      const bytes = new TextEncoder().encode(String(str));
+      let bin = "";
+      for(const b of bytes){ bin += String.fromCharCode(b); }
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64){
+      const bin = atob(String(b64 || ""));
+      const bytes = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++){ bytes[i] = bin.charCodeAt(i); }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function simpleHash(str){
+      // djb2-ish small hash for change detection
+      let h = 5381;
+      for(let i=0;i<str.length;i++){
+        h = ((h << 5) + h) + str.charCodeAt(i);
+        h = h & 0xffffffff;
+      }
+      return String(h >>> 0);
+    }
+
+    // ========= DOM =========
+    const el = {
+      topbar: document.getElementById("topbar"),
+      systemName: document.getElementById("systemName"),
+      userSub: document.getElementById("userSub"),
+      roleDot: document.getElementById("roleDot"),
+      roleText: document.getElementById("roleText"),
+      btnSignOut: document.getElementById("btnSignOut"),
+
+      viewLogin: document.getElementById("viewLogin"),
+      viewSearch: document.getElementById("viewSearch"),
+      viewList: document.getElementById("viewList"),
+      viewProfile: document.getElementById("viewProfile"),
+
+      bottomNav: document.getElementById("bottomNav"),
+      tabSearch: document.getElementById("tabSearch"),
+      tabList: document.getElementById("tabList"),
+      tabProfile: document.getElementById("tabProfile"),
+
+      email: document.getElementById("email"),
+      password: document.getElementById("password"),
+      rememberCreds: document.getElementById("rememberCreds"),
+      btnEmailLogin: document.getElementById("btnEmailLogin"),
+      btnGoogleLogin: document.getElementById("btnGoogleLogin"),
+      btnAnonymousLogin: document.getElementById("btnAnonymousLogin"),
+      loginMsg: document.getElementById("loginMsg"),
+
+      searchInput: document.getElementById("searchInput"),
+      btnSearchClear: document.getElementById("btnSearchClear"),
+      searchHint: document.getElementById("searchHint"),
+      searchResults: document.getElementById("searchResults"),
+      searchEmpty: document.getElementById("searchEmpty"),
+
+      categoryNav: document.getElementById("categoryNav"),
+      medicineGrid: document.getElementById("medicineGrid"),
+      listEmpty: document.getElementById("listEmpty"),
+
+      profileInfo: document.getElementById("profileInfo"),
+      btnSignOut2: document.getElementById("btnSignOut2"),
+      adminPanel: document.getElementById("adminPanel"),
+      nonAdminNotice: document.getElementById("nonAdminNotice"),
+      adminOnlyArea: document.getElementById("adminOnlyArea"),
+      btnAddMedicineTop: document.getElementById("btnAddMedicineTop"),
+      btnOpenQuickAdd: document.getElementById("btnOpenQuickAdd"),
+
+      adminMedicineSearch: document.getElementById("adminMedicineSearch"),
+      btnAdminSearchClear: document.getElementById("btnAdminSearchClear"),
+      adminMedicinesList: document.getElementById("adminMedicinesList"),
+      adminMedicinesEmpty: document.getElementById("adminMedicinesEmpty"),
+      btnAddMedicineTop2: document.getElementById("btnAddMedicineTop2"),
+
+      newCategory: document.getElementById("newCategory"),
+      btnAddCategory: document.getElementById("btnAddCategory"),
+      btnRefreshCategories: document.getElementById("btnRefreshCategories"),
+      categoryAdminList: document.getElementById("categoryAdminList"),
+      categoryAdminEmpty: document.getElementById("categoryAdminEmpty"),
+
+      newForm: document.getElementById("newForm"),
+      btnAddForm: document.getElementById("btnAddForm"),
+      btnRefreshForms: document.getElementById("btnRefreshForms"),
+      formAdminList: document.getElementById("formAdminList"),
+      formAdminEmpty: document.getElementById("formAdminEmpty"),
+
+      batchText: document.getElementById("batchText"),
+      btnPreviewBatch: document.getElementById("btnPreviewBatch"),
+      btnCommitBatch: document.getElementById("btnCommitBatch"),
+      btnLoadImportExample: document.getElementById("btnLoadImportExample"),
+      batchPreviewList: document.getElementById("batchPreviewList"),
+      fileStatus: document.getElementById("fileStatus"),
+
+      settingsName: document.getElementById("settingsName"),
+      btnSaveSettings: document.getElementById("btnSaveSettings"),
+      themeSwitch: document.getElementById("themeSwitch"),
+
+      btnResetFromSeed: document.getElementById("btnResetFromSeed"),
+      btnPickSaveFile: document.getElementById("btnPickSaveFile"),
+      btnExportData: document.getElementById("btnExportData"),
+      btnImportData: document.getElementById("btnImportData"),
+      fileImportEl: document.getElementById("fileImportEl"),
+      githubEnable: document.getElementById("githubEnable"),
+      githubRepoInput: document.getElementById("githubRepoInput"),
+      githubTokenInput: document.getElementById("githubTokenInput"),
+      githubBranchInput: document.getElementById("githubBranchInput"),
+      githubPathInput: document.getElementById("githubPathInput"),
+      githubAutoSyncInput: document.getElementById("githubAutoSyncInput"),
+      btnGithubPull: document.getElementById("btnGithubPull"),
+      btnGithubSaveConfig: document.getElementById("btnGithubSaveConfig"),
+      btnGithubSyncNow: document.getElementById("btnGithubSyncNow"),
+      githubStatus: document.getElementById("githubStatus"),
+
+      modalOverlay: document.getElementById("modalOverlay"),
+      modal: document.getElementById("modal"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalBody: document.getElementById("modalBody"),
+      modalActions: document.getElementById("modalActions"),
+      btnModalClose: document.getElementById("btnModalClose"),
+
+      loadingOverlay: document.getElementById("loadingOverlay"),
+      loadingText: document.getElementById("loadingText"),
+    };
+
+    // ========= Utilities =========
+    function showToast(msg){
+      const t = document.createElement("div");
+      t.style.position = "fixed";
+      t.style.left = "50%";
+      t.style.bottom = "88px";
+      t.style.transform = "translateX(-50%)";
+      t.style.background = "rgba(2,6,23,.80)";
+      t.style.color = "#fff";
+      t.style.padding = "10px 14px";
+      t.style.borderRadius = "14px";
+      t.style.fontWeight = "950";
+      t.style.fontSize = "13px";
+      t.style.zIndex = "500";
+      t.style.maxWidth = "calc(100vw - 24px)";
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => { try{ t.remove(); }catch(_){} }, 2200);
+    }
+
+    function setLoading(show, text){
+      el.loadingOverlay.style.display = show ? "flex" : "none";
+      if(text) el.loadingText.textContent = text;
+    }
+
+    function escapeHtml(str){
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      })[m]);
+    }
+
+    function normalizeText(s){ return (s === null || s === undefined) ? "" : String(s).toLowerCase().trim(); }
+
+    function roleColor(role){
+      if(role === "admin") return "#22c55e";
+      if(role === "user") return "#0b6efd";
+      return "#9ca3af";
+    }
+
+    function canAdmin(){
+      return state.session && state.session.role === "admin";
+    }
+
+    function uuid(){
+      if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      const s = () => Math.floor((1 + Math.random()) * 0x10000).toString(16).substring(1);
+      return "id_" + s() + s() + s();
+    }
+
+    function formatCreatedAt(iso){
+      if(!iso) return "-";
+      try{
+        const d = new Date(iso);
+        if(Number.isNaN(d.getTime())) return String(iso);
+        return d.toLocaleDateString() + " " + d.toLocaleTimeString().slice(0,5);
+      }catch(_){ return "-"; }
+    }
+
+    function setTheme(theme){
+      const t = theme === "dark" ? "dark" : "light";
+      document.body.setAttribute("data-theme", t);
+      try{ localStorage.setItem(CACHE_PREFIX + "theme", t); }catch(_){}
+    }
+
+    /***********************
+     * Data load / persist
+     ***********************/
+    function loadFromLocalCache(){
+      try{
+        const raw = localStorage.getItem(CACHE_STATE_KEY);
+        if(!raw) return false;
+        const obj = JSON.parse(raw);
+        if(obj && typeof obj === "object"){
+          applyData(obj);
+          return true;
+        }
+      }catch(_){}
+      return false;
+    }
+
+    function saveToLocalCache(){
+      try{
+        const payload = {
+          version: state.version,
+          settings: state.settings,
+          categories: state.categories,
+          forms: state.forms,
+          medicines: state.medicines,
+          users: state.users
+        };
+        localStorage.setItem(CACHE_STATE_KEY, JSON.stringify(payload));
+      }catch(_){}
+    }
+
+    function applyData(obj){
+      state.version = obj.version ?? 1;
+      state.settings = obj.settings || { systemName: "药品管理系统", theme: "light", updatedAt: new Date().toISOString() };
+      state.categories = Array.isArray(obj.categories) ? obj.categories : [];
+      state.forms = Array.isArray(obj.forms) ? obj.forms : [];
+      state.medicines = Array.isArray(obj.medicines) ? obj.medicines : [];
+      state.users = Array.isArray(obj.users) ? obj.users : [];
+      // 向后兼容：旧缓存/�?data.json 可能没有 forms/categories
+      if((!state.categories || state.categories.length === 0) && state.medicines.length){
+        state.categories = Array.from(new Set(state.medicines.map(m => m?.type).filter(Boolean)));
+      }
+      if((!state.forms || state.forms.length === 0) && state.medicines.length){
+        state.forms = Array.from(new Set(state.medicines.map(m => m?.form).filter(Boolean)));
+      }
+      // sync UI theme/name
+      el.systemName.textContent = state.settings.systemName || "药品管理系统";
+      if(state.settings.theme) setTheme(state.settings.theme);
+    }
+
+    async function loadFromSeedFile(){
+      // 尝试从同目录读取 data.json（需要以 http/本地服务器方式运行更稳定�?
+      try{
+        const res = await fetch("/api/data", { cache: "no-store" });
+        if(!res.ok) return false;
+        const obj = await res.json();
+        if(obj && typeof obj === "object"){
+          applyData(obj);
+          saveToLocalCache();
+          return true;
+        }
+      }catch(_){}
+      return false;
+    }
+
+    async function writeBackToPickedFile(){
+      if(!state.saveFileHandle) return;
+      // 仅写回内存中已选择的文件（File System Access API�?
+      const handle = state.saveFileHandle;
+      try{
+        const writable = await handle.createWritable();
+        const payload = {
+          version: state.version,
+          settings: state.settings,
+          categories: state.categories,
+          forms: state.forms,
+          medicines: state.medicines,
+          users: state.users
+        };
+        await writable.write(JSON.stringify(payload, null, 2));
+        await writable.close();
+      }catch(err){
+        showToast("写回保存失败（可能需要重新选择保存文件�?);
+      }
+    }
+
+    async function persistState(){
+      // 不依赖数据库：本地缓�?+ 可选写回到你选择�?JSON 文件
+      saveToLocalCache();
+      await writeBackToPickedFile();
+      scheduleGitHubAutoPush();
+    }
+
+    // ========= GitHub sync (optional) =========
+    let githubAutoPushTimer = null;
+    let githubAutoPushing = false;
+    let githubLastPushedHash = "";
+
+    function setGithubStatus(msg, isError){
+      if(!el.githubStatus) return;
+      el.githubStatus.textContent = msg || "";
+      el.githubStatus.style.color = isError ? "var(--danger)" : "var(--muted)";
+    }
+
+    function exportDataForSync(){
+      // �?data.json 的结构导出（用于 GitHub contents API�?
+      const payload = {
+        version: state.version,
+        settings: Object.assign({}, state.settings || {}, { updatedAt: new Date().toISOString() }),
+        categories: state.categories || [],
+        forms: state.forms || [],
+        medicines: state.medicines || [],
+        users: state.users || []
+      };
+      return payload;
+    }
+
+    async function githubGetRemoteFile(){
+      const repo = (state.github.ownerRepo || "").trim();
+      const token = state.github.token || "";
+      const branch = (state.github.branch || "main").trim() || "main";
+      const path = (state.github.path || "data.json").trim() || "data.json";
+
+      if(!repo || !repo.includes("/")) throw new Error("请先填写 GitHub 仓库（owner/repo）�?);
+
+      const [owner, name] = repo.split("/");
+      const encodedPath = encodeURIComponentPath(path);
+      const url = `https://api.github.com/repos/${owner}/${name}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
+
+      const headers = {
+        "Accept": "application/vnd.github+json"
+      };
+      if(token) headers["Authorization"] = `token ${token}`;
+
+      const resp = await fetch(url, {
+        method: "GET",
+        headers
+      });
+
+      if(resp.status === 404){
+        return { exists: false, sha: null, remoteObj: null };
+      }
+      if(!resp.ok){
+        const txt = await resp.text().catch(() => "");
+        throw new Error(`GitHub 拉取失败�?{resp.status}）：${txt || resp.statusText}`);
+      }
+      const data = await resp.json();
+      // content 可能包含换行
+      const contentB64 = (data && data.content) ? String(data.content).replace(/\n/g, "") : "";
+      const remoteText = base64ToUtf8(contentB64);
+      const remoteObj = JSON.parse(remoteText);
+      return { exists: true, sha: data.sha || null, remoteObj };
+    }
+
+    async function githubPushFile(payload, payloadJsonString){
+      const repo = (state.github.ownerRepo || "").trim();
+      const token = state.github.token || "";
+      const branch = (state.github.branch || "main").trim() || "main";
+      const path = (state.github.path || "data.json").trim() || "data.json";
+
+      if(!repo || !repo.includes("/")) throw new Error("请先填写 GitHub 仓库（owner/repo）�?);
+      if(!token) throw new Error("请先填写写入 Token（PAT）�?);
+
+      const [owner, name] = repo.split("/");
+      const encodedPath = encodeURIComponentPath(path);
+      const url = `https://api.github.com/repos/${owner}/${name}/contents/${encodedPath}`;
+
+      const bodyBase64 = utf8ToBase64(payloadJsonString);
+
+      // 获取最�?sha，避免覆盖冲�?
+      const remote = await githubGetRemoteFile();
+      const sha = remote.exists ? remote.sha : null;
+
+      const message = `sync data.json @ ${new Date().toLocaleString()}`;
+      const body = {
+        message,
+        content: bodyBase64,
+        branch: branch
+      };
+      if(sha){
+        body.sha = sha;
+      }
+
+      const resp = await fetch(url, {
+        method: "PUT",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `token ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+
+      if(!resp.ok){
+        const txt = await resp.text().catch(() => "");
+        throw new Error(`GitHub 写入失败�?{resp.status}）：${txt || resp.statusText}`);
+      }
+
+      return true;
+    }
+
+    async function githubPullNow(){
+      setGithubStatus("正在�?GitHub 拉取数据...");
+      if(!state.github.enabled) throw new Error("请先启用 GitHub 同步�?);
+      const payload = exportDataForSync(); // for hash only
+      void payload;
+      const remote = await githubGetRemoteFile();
+      if(!remote.exists){
+        setGithubStatus("GitHub 上未找到�?data.json，将以本地数据为准（你可点击“保存并同步”创建）�?);
+        return;
+      }
+      applyData(remote.remoteObj);
+      saveToLocalCache();
+      await writeBackToPickedFile();
+      refreshAllViewsAfterDataChange();
+      setGithubStatus("GitHub 拉取成功");
+      try{ localStorage.setItem(CACHE_PREFIX + "lastGitHubPullAt", new Date().toISOString()); }catch(_){}
+    }
+
+    async function githubPushAutoNow({ payloadJsonString, payloadHash }){
+      if(githubAutoPushing) return;
+      githubAutoPushing = true;
+      try{
+        setGithubStatus("正在同步�?GitHub...");
+        state.github.lastPushedHash = payloadHash;
+        githubLastPushedHash = payloadHash;
+        await githubPushFile(exportDataForSync(), payloadJsonString);
+        state.github.lastPushedHash = payloadHash;
+        state.github.lastSyncAt = new Date().toISOString();
+        setGithubStatus(`GitHub 同步成功�?{new Date().toLocaleTimeString().slice(0,5)}）`);
+      }catch(err){
+        setGithubStatus(err?.message || "GitHub 同步失败", true);
+      }finally{
+        githubAutoPushing = false;
+      }
+    }
+
+    function scheduleGitHubAutoPush(){
+      try{
+        if(!state.github.enabled) return;
+        if(!state.github.autoSync) return;
+        if(!state.github.ownerRepo || !state.github.token) return; // token 必填
+        if(!state.github.path) return;
+        const payloadObj = exportDataForSync();
+        const payloadJsonString = JSON.stringify(payloadObj);
+        const payloadHash = simpleHash(payloadJsonString);
+        if(state.github.lastPushedHash && state.github.lastPushedHash === payloadHash) return;
+        state.github.lastPushedHash = state.github.lastPushedHash || "";
+
+        clearTimeout(githubAutoPushTimer);
+        githubAutoPushTimer = setTimeout(() => {
+          githubPushAutoNow({ payloadJsonString, payloadHash });
+        }, 900);
+      }catch(_){}
+    }
+
+    function applyGitHubStateToUI(){
+      if(!el.githubEnable) return;
+      el.githubEnable.checked = !!state.github.enabled;
+      el.githubRepoInput.value = state.github.ownerRepo || "";
+      el.githubTokenInput.value = state.github.token || "";
+      el.githubBranchInput.value = state.github.branch || "main";
+      el.githubPathInput.value = state.github.path || "data.json";
+      el.githubAutoSyncInput.checked = !!state.github.autoSync;
+      setGithubStatus(state.github.lastSyncAt ? `最近同步：${state.github.lastSyncAt}` : "");
+    }
+
+    function syncGitHubConfigFromUI(){
+      state.github.enabled = !!el.githubEnable.checked;
+      state.github.ownerRepo = String(el.githubRepoInput.value || "").trim();
+      state.github.token = String(el.githubTokenInput.value || "");
+      state.github.branch = String(el.githubBranchInput.value || "main").trim() || "main";
+      state.github.path = String(el.githubPathInput.value || "data.json").trim() || "data.json";
+      state.github.autoSync = !!el.githubAutoSyncInput.checked;
+      saveGitHubConfig();
+    }
+
+    // Buttons
+    el.btnGithubSaveConfig.addEventListener("click", () => {
+      try{
+        syncGitHubConfigFromUI();
+        setGithubStatus("同步设置已保�?);
+        showToast("同步设置已保�?);
+      }catch(err){
+        setGithubStatus(err?.message || "保存失败", true);
+        showToast(err?.message || "保存失败");
+      }
+    });
+
+    el.btnGithubPull.addEventListener("click", async () => {
+      try{
+        syncGitHubConfigFromUI();
+        if(!state.github.enabled) state.github.enabled = true;
+        setGithubStatus("拉取�?..", false);
+        await githubPullNow();
+      }catch(err){
+        setGithubStatus(err?.message || "拉取失败", true);
+        showToast(err?.message || "拉取失败");
+      }
+    });
+
+    el.btnGithubSyncNow.addEventListener("click", async () => {
+      try{
+        syncGitHubConfigFromUI();
+        if(!state.github.enabled) state.github.enabled = true;
+        const payloadObj = exportDataForSync();
+        const payloadJsonString = JSON.stringify(payloadObj);
+        const payloadHash = simpleHash(payloadJsonString);
+        await githubPushAutoNow({ payloadJsonString, payloadHash });
+      }catch(err){
+        setGithubStatus(err?.message || "同步失败", true);
+        showToast(err?.message || "同步失败");
+      }
+    });
+
+    /***********************
+     * Auth (local)
+     ***********************/
+    function loadSession(){
+      try{
+        const raw = localStorage.getItem(CACHE_SESSION_KEY);
+        if(!raw) return null;
+        const obj = JSON.parse(raw);
+        if(obj && obj.uid && obj.role) return obj;
+      }catch(_){}
+      return null;
+    }
+
+    function saveSession(sess){
+      state.session = sess;
+      try{ localStorage.setItem(CACHE_SESSION_KEY, JSON.stringify(sess)); }catch(_){}
+    }
+
+    function clearSession(){
+      state.session = null;
+      try{ localStorage.removeItem(CACHE_SESSION_KEY); }catch(_){}
+    }
+
+    function setRoleUI(){
+      const role = state.session ? state.session.role : "guest";
+      el.roleText.textContent = role;
+      el.roleDot.style.background = roleColor(role);
+      el.roleDot.style.boxShadow = `0 0 0 4px ${role === "admin" ? "rgba(34,197,94,.18)" : role === "user" ? "rgba(11,110,253,.18)" : "rgba(156,163,175,.18)"}`;
+      el.btnSignOut.style.display = state.session ? "inline-block" : "none";
+      el.userSub.textContent = state.session ? `uid: ${state.session.uid}` : "未登�?;
+    }
+
+    function setActiveTab(tab){
+      const map = { search: el.tabSearch, list: el.tabList, profile: el.tabProfile };
+      Object.keys(map).forEach(k => {
+        map[k].classList.toggle("active", k === tab);
+      });
+      el.viewSearch.style.display = tab === "search" ? "block" : "none";
+      el.viewList.style.display = tab === "list" ? "block" : "none";
+      el.viewProfile.style.display = tab === "profile" ? "block" : "none";
+    }
+
+    async function signInEmail(){
+      el.loginMsg.textContent = "";
+      const email = (el.email.value || "").trim().toLowerCase();
+      const password = el.password.value || "";
+      if(!email || !password){
+        el.loginMsg.textContent = "请输入邮箱和密码�?;
+        return false;
+      }
+      setLoading(true, "登录�?..");
+      try{
+        const user = state.users.find(u => (u.email || "").toLowerCase() === email);
+        if(!user){
+          setLoading(false);
+          el.loginMsg.textContent = "账号不存在�?;
+          return false;
+        }
+        // 简化：本地演示使用明文 password；如需改为 hash，可在本地数据里替换校验方式
+        const ok = (user.password === password) || (user.passwordHash && user.passwordHash === password);
+        if(!ok){
+          setLoading(false);
+          el.loginMsg.textContent = "密码错误�?;
+          return false;
+        }
+        saveSession({ uid: user.uid, email: user.email, role: user.role || "user", displayName: user.displayName || "" });
+        if(el.rememberCreds && el.rememberCreds.checked){
+          saveRememberedCreds({ email, password });
+        }else{
+          clearRememberedCreds();
+        }
+        setLoading(false);
+        enterApp();
+        return true;
+      }catch(err){
+        setLoading(false);
+        el.loginMsg.textContent = err?.message || "登录失败�?;
+        return false;
+      }
+    }
+
+    async function signInAnonymous(){
+      el.loginMsg.textContent = "";
+      setLoading(true, "游客模式加载�?..");
+      try{
+        const anonUid = "anon_" + uuid();
+        saveSession({ uid: anonUid, email: null, role: "guest", displayName: "游客" });
+        clearRememberedCreds();
+        setLoading(false);
+        enterApp();
+      }catch(err){
+        setLoading(false);
+        el.loginMsg.textContent = err?.message || "游客登录失败�?;
+      }
+    }
+
+    async function signInGoogleSimulated(){
+      el.loginMsg.textContent = "";
+      setLoading(true, "Google 快捷登录�?..");
+      try{
+        // �?Firebase OAuth：改为模拟登录（需要你提供 Google 邮箱�?
+        const email = (prompt("请输�?Google 邮箱（模拟快捷登录，无真�?OAuth�?) || "").trim().toLowerCase();
+        if(!email){
+          setLoading(false);
+          el.loginMsg.textContent = "未输入邮箱�?;
+          return;
+        }
+        let user = state.users.find(u => (u.email || "").toLowerCase() === email);
+        if(!user){
+          user = {
+            uid: "u_" + uuid(),
+            email,
+            password: "", // 无真实密�?
+            role: "user",
+            displayName: email.split("@")[0] || "Google用户",
+            createdAt: new Date().toISOString()
+          };
+          state.users.push(user);
+          await persistState();
+        }
+        saveSession({ uid: user.uid, email: user.email, role: user.role || "user", displayName: user.displayName || "" });
+        clearRememberedCreds();
+        setLoading(false);
+        enterApp();
+      }catch(err){
+        setLoading(false);
+        el.loginMsg.textContent = err?.message || "Google 登录失败�?;
+      }
+    }
+
+    function signOut(){
+      // 退出登录后回到登录页；如勾选“记住账号密码”，可选择是否同时清除
+      if(el.rememberCreds && el.rememberCreds.checked){
+        const ok = confirm("已勾选“记住账号密码”。是否同时清除已记住的账号密码？");
+        if(ok){
+          clearRememberedCreds();
+        }
+      }
+      clearSession();
+      el.bottomNav.style.display = "none";
+      el.topbar.style.display = "none";
+      el.viewSearch.style.display = "none";
+      el.viewList.style.display = "none";
+      el.viewProfile.style.display = "none";
+      el.viewLogin.style.display = "block";
+      if(el.rememberCreds) el.rememberCreds.checked = false;
+      closeModal();
+      el.loginMsg.textContent = "";
+    }
+
+    async function enterApp(){
+      el.viewLogin.style.display = "none";
+      el.topbar.style.display = "block";
+      el.bottomNav.style.display = "block";
+      setRoleUI();
+
+      // 进入默认页：search
+      setActiveTab("search");
+
+      // Render initial list/search
+      renderCategoryNav();
+      renderMedicinesGrid(getFilteredMedicinesForCategory(), { attachHandlers: true });
+      renderSearch();
+      renderProfile();
+    }
+
+    /***********************
+     * Rendering
+     ***********************/
+    function getCategoriesSet(){ return new Set(state.categories || []); }
+
+    function getOtherCategoryName(){ return "其它"; }
+
+    function computeNavCategories(){
+      const cats = Array.from(new Set(state.categories || [])).filter(Boolean);
+      cats.sort((a,b) => a.localeCompare(b, "zh-Hans-CN"));
+      const catSet = getCategoriesSet();
+      const otherCount = state.medicines.filter(m => m && m.type && !catSet.has(m.type)).length;
+      const otherExists = otherCount > 0;
+      if(otherExists) cats.push(getOtherCategoryName());
+      return cats;
+    }
+
+    function getFilteredMedicinesForCategory(){
+      const sel = state.selectedCategory || "全部";
+      if(sel === "全部") return state.medicines.slice();
+      const catSet = getCategoriesSet();
+      if(sel === getOtherCategoryName()){
+        return state.medicines.filter(m => m && m.type && !catSet.has(m.type));
+      }
+      return state.medicines.filter(m => (m.type || "未分�?) === sel);
+    }
+
+    function renderCategoryNav(){
+      const medsCount = (typeName) => {
+        const catSet = getCategoriesSet();
+        if(typeName === getOtherCategoryName()){
+          return state.medicines.filter(m => m && m.type && !catSet.has(m.type)).length;
+        }
+        return state.medicines.filter(m => (m.type || "未分�?) === typeName).length;
+      };
+
+      const navCats = computeNavCategories();
+      const selected = state.selectedCategory || "全部";
+      const html = [];
+      html.push(renderCatItem("全部", state.medicines.length, selected === "全部"));
+      for(const c of navCats){
+        html.push(renderCatItem(c, medsCount(c), selected === c));
+      }
+      el.categoryNav.innerHTML = html.join("");
+    }
+
+    function renderCatItem(name, count, active){
+      const safeName = escapeHtml(name);
+      const rawKey = encodeURIComponent(name);
+      return `
+        <button class="cat-item ${active ? "active" : ""}" type="button" data-cat="${rawKey}">
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${safeName}</span>
+          <span class="cat-count">${count}</span>
+        </button>
+      `;
+    }
+
+    function renderMedicinesGrid(list, { attachHandlers } = { attachHandlers: false }){
+      const arr = Array.isArray(list) ? list : [];
+      if(arr.length === 0){
+        el.medicineGrid.innerHTML = "";
+        el.listEmpty.style.display = "block";
+        return;
+      }
+      el.listEmpty.style.display = "none";
+      el.medicineGrid.innerHTML = arr.slice(0, 200).map(renderDrugCardHTML).join("");
+      if(attachHandlers) attachCardHandlers(el.medicineGrid);
+    }
+
+    function renderSearchResults(list){
+      const arr = Array.isArray(list) ? list : [];
+      if(arr.length === 0){
+        el.searchResults.innerHTML = "";
+        el.searchEmpty.style.display = "block";
+        return;
+      }
+      el.searchEmpty.style.display = "none";
+      el.searchResults.innerHTML = arr.slice(0, 80).map(renderDrugCardHTML).join("");
+      attachCardHandlers(el.searchResults);
+    }
+
+    function renderDrugCardHTML(m){
+      const name = m?.name || "";
+      const type = m?.type || "";
+      const form = m?.form || "";
+      const tags = Array.isArray(m?.tags) ? m.tags : [];
+      const chipText = tags.length ? tags[0] : type;
+      const img = m?.image || "";
+      return `
+        <div class="drug-card" role="button" tabindex="0" data-medicine-id="${escapeHtml(m.id)}">
+          <div class="drug-img">
+            ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" loading="lazy">` : `<div style="font-weight:950;color:var(--muted);font-size:12px;">无图�?/div>`}
+          </div>
+          <div class="drug-body">
+            <div class="drug-name" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
+            <div class="drug-meta">
+              <div class="meta-line">类型�?{escapeHtml(type || "未分�?)}</div>
+              <div class="meta-line">剂型�?{escapeHtml(form || "-")}</div>
+            </div>
+            <div style="display:flex;justify-content:flex-start;">
+              <span class="chip" title="${escapeHtml(chipText || "")}">${escapeHtml(chipText || "")}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function attachCardHandlers(container){
+      if(!container) return;
+      container.querySelectorAll(".drug-card[data-medicine-id]").forEach(card => {
+        if(card.__handlerAttached) return;
+        card.__handlerAttached = true;
+        card.addEventListener("click", () => {
+          const id = card.getAttribute("data-medicine-id");
+          const med = state.medicines.find(x => x.id === id);
+          if(med) openMedicineDetail(med);
+        });
+      });
+    }
+
+    function fuzzySearchMedicines(query){
+      const q = normalizeText(query);
+      if(!q) return [];
+      const res = [];
+      for(const m of state.medicines){
+        const name = normalizeText(m.name);
+        const type = normalizeText(m.type);
+        const form = normalizeText(m.form);
+        const tags = Array.isArray(m.tags) ? normalizeText(m.tags.join(" ")) : "";
+        if(name.includes(q) || type.includes(q) || form.includes(q) || tags.includes(q)){
+          res.push(m);
+        }
+      }
+      return res;
+    }
+
+    function renderSearch(){
+      const q = (state.searchQuery || "").trim();
+      if(!q){
+        el.searchHint.textContent = "实时搜索�?..";
+        renderSearchResults([]);
+        return;
+      }
+      const results = fuzzySearchMedicines(q);
+      el.searchHint.textContent = `找到 ${results.length} 条（实时更新）`;
+      renderSearchResults(results);
+    }
+
+    function renderProfile(){
+      const sess = state.session;
+      if(!sess){
+        el.profileInfo.textContent = "";
+        return;
+      }
+      el.profileInfo.innerHTML = `
+        <div class="notice" style="margin-top:10px;">
+          <div style="font-weight:950;color:var(--text);">uid�?{escapeHtml(sess.uid)}</div>
+          <div style="margin-top:6px;">当前权限�?span style="color:${roleColor(sess.role)};font-weight:1000;">${escapeHtml(sess.role)}</span></div>
+          <div style="margin-top:6px;color:var(--muted);">guest：查�?搜索；user：查�?搜索；admin：增删改药品、管理分�?剂型、系统设置�?/div>
+        </div>
+      `;
+      const isAdmin = canAdmin();
+      el.adminPanel.style.display = isAdmin ? "block" : "none";
+      el.adminOnlyArea.style.display = isAdmin ? "block" : "none";
+      el.nonAdminNotice.style.display = isAdmin ? "none" : "block";
+
+      if(isAdmin){
+        renderAdminMedicines();
+        renderCategoryAdmin();
+        renderFormAdmin();
+        renderSettingsUI();
+      }
+    }
+
+    /***********************
+     * Modals
+     ***********************/
+    function openModal({ title, bodyHTML, actionsHTML }){
+      el.modalTitle.textContent = title || "";
+      el.modalBody.innerHTML = bodyHTML || "";
+      el.modalActions.innerHTML = actionsHTML || "";
+      el.modalOverlay.style.display = "flex";
+      el.modal.classList.add("open");
+      el.modalOverlay.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal(){
+      el.modalOverlay.style.display = "none";
+      el.modal.classList.remove("open");
+      el.modalOverlay.setAttribute("aria-hidden", "true");
+    }
+    el.btnModalClose.addEventListener("click", closeModal);
+    el.modalOverlay.addEventListener("click", (e) => {
+      if(e.target === el.modalOverlay) closeModal();
+    });
+
+    function openRenameModal({ title, initialValue, confirmText, onConfirm }){
+      return new Promise((resolve) => {
+        const safeTitle = title || "重命�?;
+        openModal({
+          title: safeTitle,
+          bodyHTML: `
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="hint" style="margin-top:0;">重命名后将更新已存在 medicines 的对应字段�?/div>
+              <div>
+                <label for="renameInput">新名�?/label>
+                <input class="field" id="renameInput" type="text" value="${escapeHtml(initialValue || "")}" placeholder="输入新名�? />
+              </div>
+            </div>
+          `,
+          actionsHTML: `
+            <button class="btn btn-small btn-ghost" type="button" id="btnCancelRename">取消</button>
+            <button class="btn btn-small btn-primary" type="button" id="btnConfirmRename">${escapeHtml(confirmText || "保存")}</button>
+          `
+        });
+
+        const input = document.getElementById("renameInput");
+        const btnCancel = document.getElementById("btnCancelRename");
+        const btnConfirm = document.getElementById("btnConfirmRename");
+
+        try{ input && input.focus(); }catch(_){}
+
+        btnCancel && btnCancel.addEventListener("click", () => {
+          closeModal();
+          resolve(false);
+        }, { once: true });
+
+        btnConfirm && btnConfirm.addEventListener("click", async () => {
+          const val = (input?.value || "").trim();
+          try{
+            await (onConfirm ? onConfirm(val) : Promise.resolve());
+            closeModal();
+            resolve(true);
+          }catch(err){
+            showToast(err?.message || "保存失败");
+          }
+        }, { once: true });
+      });
+    }
+
+    function openMedicineDetail(m){
+      const tags = Array.isArray(m.tags) ? m.tags : [];
+      const img = m.image || "";
+      const desc = m.description || "";
+
+      const bodyHTML = `
+        ${img ? `<div class="detail-img"><img src="${escapeHtml(img)}" alt="${escapeHtml(m.name || "药品")}"></div>` : `<div class="detail-img" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:950;">无图�?/div>`}
+        <div class="detail-grid">
+          <div class="kv"><div class="k">名称</div><div class="v" title="${escapeHtml(m.name || "")}">${escapeHtml(m.name || "-")}</div></div>
+          <div class="kv"><div class="k">分类(type)</div><div class="v">${escapeHtml(m.type || "未分�?)}</div></div>
+          <div class="kv"><div class="k">剂型(form)</div><div class="v">${escapeHtml(m.form || "-")}</div></div>
+          <div class="kv"><div class="k">创建时间</div><div class="v">${escapeHtml(formatCreatedAt(m.createdAt))}</div></div>
+        </div>
+        ${tags.length ? `<div class="tags">${tags.map(t => `<span class="chip">${escapeHtml(t)}</span>`).join("")}</div>` : `<div class="hint" style="margin-top:12px;">暂无标签</div>`}
+        <div class="hint" style="margin-top:12px;white-space:pre-wrap;line-height:1.7;font-weight:900;color:var(--muted);">${escapeHtml(desc || "暂无描述")}</div>
+      `;
+
+      const actionsHTML = `
+        <button class="btn btn-small" type="button" id="btnCopyTags">复制标签</button>
+        ${canAdmin() ? `<button class="btn btn-small" type="button" id="btnAdminEditMedicine">编辑药品</button>` : ``}
+      `;
+
+      openModal({ title: "药品详情", bodyHTML, actionsHTML });
+
+      const btnCopyTags = document.getElementById("btnCopyTags");
+      if(btnCopyTags){
+        btnCopyTags.addEventListener("click", async () => {
+          try{
+            const text = tags.join("�?);
+            if(navigator.clipboard && navigator.clipboard.writeText){
+              await navigator.clipboard.writeText(text);
+            }else{
+              // fallback
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              ta.remove();
+            }
+            showToast("标签已复�?);
+          }catch(_){
+            showToast("复制失败（可能被浏览器限制）");
+          }
+        });
+      }
+
+      const btnAdminEditMedicine = document.getElementById("btnAdminEditMedicine");
+      if(btnAdminEditMedicine){
+        btnAdminEditMedicine.addEventListener("click", () => {
+          closeModal();
+          openMedicineEditor({ mode: "edit", medicine: m });
+        });
+      }
+    }
+
+    function parseTagsInput(raw){
+      const v = (raw || "").trim();
+      if(!v) return [];
+      // 允许：逗号/中文逗号/分号/空格
+      const parts = v.split(/[�?;|]+/).flatMap(x => x.split(/\s+/));
+      const cleaned = parts.map(s => s.trim()).filter(Boolean);
+      return Array.from(new Set(cleaned));
+    }
+
+    function parseBatchText(text){
+      const t = (text || "").trim();
+      if(!t) return [];
+      const lines = t.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      const items = [];
+
+      for(const line of lines){
+        // 将中文逗号/分号等统一为空�?
+        const parts = line
+          .replace(/[，]/g, " ")
+          .replace(/[;；]/g, " ")
+          .replace(/[|]/g, " ")
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+        if(parts.length < 3) continue;
+
+        const name = parts[0];
+        const form = parts[1];
+        const type = parts[2];
+        const tagParts = parts.slice(3);
+        const tags = parseTagsInput(tagParts.join(" "));
+
+        items.push({
+          id: null,
+          name,
+          form,
+          type,
+          tags,
+          image: "",
+          description: "",
+          createdAt: new Date().toISOString()
+        });
+      }
+      return items;
+    }
+
+    function openMedicineEditor({ mode, medicine }){
+      const isEdit = mode === "edit";
+      const title = isEdit ? "编辑药品" : "添加药品";
+      const m = medicine || {};
+
+      const initName = m.name || "";
+      const initType = m.type || "";
+      const initForm = m.form || "";
+      const initTags = Array.isArray(m.tags) ? m.tags.join("�?) : "";
+      const initDesc = m.description || "";
+      const initImage = m.image || "";
+
+      const cats = Array.from(new Set(state.categories || []));
+      cats.sort((a,b) => a.localeCompare(b, "zh-Hans-CN"));
+      const catOptions = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+      const forms = Array.from(new Set(state.forms || []));
+      forms.sort((a,b) => a.localeCompare(b, "zh-Hans-CN"));
+      const formOptions = forms.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+
+      const bodyHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label for="medName">名称（name�?/label>
+            <input class="field" id="medName" type="text" value="${escapeHtml(initName)}" placeholder="例如：阿莫西�? />
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="medType">分类（type�?/label>
+              <input class="field" id="medType" list="typeList" value="${escapeHtml(initType)}" placeholder="例如：抗生素" />
+              <datalist id="typeList">
+                ${catOptions}
+              </datalist>
+            </div>
+            <div>
+              <label for="medForm">剂型（form�?/label>
+              <input class="field" id="medForm" list="formList" value="${escapeHtml(initForm)}" placeholder="例如：胶�? />
+              <datalist id="formList">
+                ${formOptions}
+              </datalist>
+            </div>
+          </div>
+
+          <div>
+            <label for="medTags">标签（tags，多项输入）</label>
+            <input class="field" id="medTags" type="text" value="${escapeHtml(initTags)}" placeholder="例如：抗生素, 口服, 处方" />
+          </div>
+
+          <div>
+            <label for="medDesc">描述（description�?/label>
+            <textarea class="field" id="medDesc" rows="3" placeholder="补充说明...">${escapeHtml(initDesc)}</textarea>
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <label>图片（image：上传转 base64 或填�?URL�?/label>
+            <div class="image-preview" id="imagePreview">
+              ${initImage ? `<img id="imgPreviewEl" src="${escapeHtml(initImage)}" alt="图片预览">` : `<div style="color:var(--muted);font-weight:950;font-size:12px;">无图�?/div>`}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="medImageFile">上传图片（本地转 base64�?/label>
+              <input class="field" id="medImageFile" type="file" accept="image/*" />
+              <div class="hint" style="margin-top:6px;">可�?/div>
+            </div>
+            <div>
+              <label for="medImageUrl">或图�?URL</label>
+              <input class="field" id="medImageUrl" type="text" value="${escapeHtml(initImage && String(initImage).startsWith("http") ? initImage : "")}" placeholder="https://..." />
+              <div class="hint" style="margin-top:6px;">上传�?base64 会覆�?/div>
+            </div>
+          </div>
+
+          <input type="hidden" id="medEditingId" value="${escapeHtml(m.id || "")}" />
+        </div>
+      `;
+
+      const actionsHTML = `
+        <button class="btn btn-small btn-ghost" type="button" id="btnCancelEdit">取消</button>
+        ${isEdit ? `<button class="btn btn-small btn-danger" type="button" id="btnDeleteMedicine">删除</button>` : ``}
+        <button class="btn btn-small btn-primary" type="button" id="btnSaveMedicine">${isEdit ? "保存修改" : "保存添加"}</button>
+      `;
+
+      openModal({ title, bodyHTML, actionsHTML });
+
+      const fileEl = document.getElementById("medImageFile");
+      const urlEl = document.getElementById("medImageUrl");
+      const previewContainer = document.getElementById("imagePreview");
+      let selectedBase64 = "";
+
+      function setPreview(src){
+        previewContainer.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "图片预览";
+        previewContainer.appendChild(img);
+      }
+
+      if(fileEl){
+        fileEl.addEventListener("change", async (evt) => {
+          const file = evt.target.files && evt.target.files[0];
+          if(!file) return;
+          if(file.size > 1024 * 1024 * 2){
+            showToast("图片过大（建�?< 2MB�?);
+            return;
+          }
+          setLoading(true, "正在读取图片...");
+          try{
+            const reader = new FileReader();
+            const dataUrl = await new Promise((resolve, reject) => {
+              reader.onload = () => resolve(String(reader.result || ""));
+              reader.onerror = () => reject(reader.error || new Error("read failed"));
+              reader.readAsDataURL(file);
+            });
+            selectedBase64 = dataUrl;
+            setPreview(dataUrl);
+          }catch(_){
+            showToast("图片读取失败");
+          }finally{
+            setLoading(false);
+          }
+        });
+      }
+
+      document.getElementById("btnCancelEdit").addEventListener("click", closeModal);
+
+      if(isEdit){
+        const btnDeleteMedicine = document.getElementById("btnDeleteMedicine");
+        btnDeleteMedicine.addEventListener("click", async () => {
+          const id = document.getElementById("medEditingId").value;
+          if(!id) return;
+          if(!confirm("确认删除此药品？删除不可撤销�?)) return;
+          setLoading(true, "删除�?..");
+          try{
+            state.medicines = state.medicines.filter(x => x.id !== id);
+            state.selectedCategory = state.selectedCategory || "全部";
+            await persistState();
+            closeModal();
+            refreshAllViewsAfterDataChange();
+            showToast("删除成功");
+          }catch(err){
+            showToast(err?.message || "删除失败");
+          }finally{
+            setLoading(false);
+          }
+        });
+      }
+
+      document.getElementById("btnSaveMedicine").addEventListener("click", async () => {
+        const name = (document.getElementById("medName").value || "").trim();
+        const type = (document.getElementById("medType").value || "").trim();
+        const form = (document.getElementById("medForm").value || "").trim();
+        const tags = parseTagsInput(document.getElementById("medTags").value || "");
+        const description = (document.getElementById("medDesc").value || "").trim();
+
+        const urlVal = (urlEl.value || "").trim();
+        const imageFinal = selectedBase64 ? selectedBase64 : (urlVal || "");
+
+        if(!name || !type || !form){
+          showToast("请填写：名称、分�?type)、剂�?form)");
+          return;
+        }
+
+        // 保存前确保下拉选项数据包含当前�?
+        if(type && !state.categories.includes(type)) state.categories.push(type);
+        if(form && !state.forms.includes(form)) state.forms.push(form);
+
+        setLoading(true, isEdit ? "保存修改�?.." : "添加�?..");
+        try{
+          if(isEdit){
+            const id = document.getElementById("medEditingId").value;
+            const idx = state.medicines.findIndex(x => x.id === id);
+            if(idx === -1) throw new Error("未找到该药品�?);
+            const prev = state.medicines[idx];
+            const createdAt = prev.createdAt || new Date().toISOString();
+            state.medicines[idx] = {
+              ...prev,
+              name,
+              type,
+              form,
+              tags,
+              image: imageFinal,
+              description,
+              createdAt
+            };
+          }else{
+            state.medicines.unshift({
+              id: "med_" + uuid(),
+              name,
+              type,
+              form,
+              tags,
+              image: imageFinal,
+              description,
+              createdAt: new Date().toISOString()
+            });
+          }
+
+          await persistState();
+          closeModal();
+          refreshAllViewsAfterDataChange();
+          showToast(isEdit ? "保存成功" : "添加成功");
+        }catch(err){
+          showToast(err?.message || "保存失败");
+        }finally{
+          setLoading(false);
+        }
+      });
+    }
+
+    function refreshAllViewsAfterDataChange(){
+      renderCategoryNav();
+      renderMedicinesGrid(getFilteredMedicinesForCategory(), { attachHandlers: true });
+      renderSearch();
+      if(canAdmin()){
+        renderAdminMedicines();
+        renderCategoryAdmin();
+        renderProfile();
+      }
+    }
+
+    /***********************
+     * Admin render
+     ***********************/
+    function renderAdminMedicines(){
+      const q = normalizeText(el.adminMedicineSearch.value || "");
+      let list = state.medicines.slice();
+      if(q){
+        list = list.filter(m => {
+          const name = normalizeText(m.name);
+          const type = normalizeText(m.type);
+          const tags = normalizeText(Array.isArray(m.tags) ? m.tags.join(" ") : "");
+          const form = normalizeText(m.form);
+          return name.includes(q) || type.includes(q) || tags.includes(q) || form.includes(q);
+        });
+      }
+      list.sort((a,b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+
+      if(!list.length){
+        el.adminMedicinesList.innerHTML = "";
+        el.adminMedicinesEmpty.style.display = "block";
+        return;
+      }
+      el.adminMedicinesEmpty.style.display = "none";
+      el.adminMedicinesList.innerHTML = list.slice(0, 200).map(m => {
+        const tags = Array.isArray(m.tags) ? m.tags : [];
+        return `
+          <div class="medicine-admin-row">
+            <div style="min-width:0;">
+              <div class="row-title" title="${escapeHtml(m.name || "")}">${escapeHtml(m.name || "")}</div>
+              <div class="row-sub">
+                <span>分类�?{escapeHtml(m.type || "未分�?)}</span>
+                <span>剂型�?{escapeHtml(m.form || "-")}</span>
+              </div>
+              ${tags.length ? `<div class="hint" style="margin-top:8px;">标签�?{escapeHtml(tags.slice(0,6).join("�?) + (tags.length>6 ? "..." : ""))}</div>` : ``}
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+              <button class="btn btn-small" type="button" data-action="detail" data-id="${escapeHtml(m.id)}">详情</button>
+              <button class="btn btn-small" type="button" data-action="edit" data-id="${escapeHtml(m.id)}">编辑</button>
+              <button class="btn btn-small btn-danger" type="button" data-action="delete" data-id="${escapeHtml(m.id)}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      el.adminMedicinesList.querySelectorAll("button[data-action]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const action = btn.getAttribute("data-action");
+          const id = btn.getAttribute("data-id");
+          const med = state.medicines.find(x => x.id === id);
+          if(!med) return;
+          if(action === "detail"){
+            openMedicineDetail(med);
+          }else if(action === "edit"){
+            openMedicineEditor({ mode:"edit", medicine: med });
+          }else if(action === "delete"){
+            if(!confirm("确认删除此药品？删除不可撤销�?)) return;
+            setLoading(true, "删除�?..");
+            try{
+              state.medicines = state.medicines.filter(x => x.id !== id);
+              await persistState();
+              refreshAllViewsAfterDataChange();
+              showToast("删除成功");
+            }catch(err){
+              showToast(err?.message || "删除失败");
+            }finally{
+              setLoading(false);
+            }
+          }
+        });
+      });
+    }
+
+    function renderCategoryAdmin(){
+      const cats = Array.from(new Set(state.categories || [])).filter(Boolean).sort((a,b) => a.localeCompare(b,"zh-Hans-CN"));
+      if(!cats.length){
+        el.categoryAdminList.innerHTML = "";
+        el.categoryAdminEmpty.style.display = "block";
+        return;
+      }
+      el.categoryAdminEmpty.style.display = "none";
+
+      el.categoryAdminList.innerHTML = cats.map(name => {
+        const count = state.medicines.filter(m => (m.type || "未分�?) === name).length;
+        return `
+          <div class="medicine-admin-row" style="align-items:center;">
+            <div style="min-width:0;">
+              <div class="row-title">${escapeHtml(name)}</div>
+              <div class="row-sub"><span>药品数：${count}</span></div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-small" type="button" data-action="editcat" data-name="${encodeURIComponent(name)}">重命�?/button>
+              <button class="btn btn-small btn-danger" type="button" data-action="delcat" data-name="${encodeURIComponent(name)}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      el.categoryAdminList.querySelectorAll("button[data-action='delcat']").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          let name = btn.getAttribute("data-name");
+          try{ name = decodeURIComponent(name); }catch(_){}
+          if(!name) return;
+          if(!confirm(`确认删除分类�?{name}？（不会删除已有 medicines）`)) return;
+          setLoading(true, "删除分类�?..");
+          try{
+            state.categories = state.categories.filter(c => c !== name);
+            await persistState();
+            renderCategoryNav();
+            refreshAllViewsAfterDataChange();
+            showToast("分类已删�?);
+          }catch(err){
+            showToast(err?.message || "删除失败");
+          }finally{
+            setLoading(false);
+          }
+        });
+      });
+
+      el.categoryAdminList.querySelectorAll("button[data-action='editcat']").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          let oldName = btn.getAttribute("data-name");
+          try{ oldName = decodeURIComponent(oldName); }catch(_){}
+          if(!oldName) return;
+
+          const ok = await openRenameModal({
+            title: "重命名分�?,
+            initialValue: oldName,
+            confirmText: "保存",
+            onConfirm: async (newName) => {
+              const nv = (newName || "").trim();
+              if(!nv) throw new Error("新名称不能为�?);
+              if(nv === oldName) return;
+              if(state.categories.includes(nv)) throw new Error("该分类已存在");
+
+              state.categories = state.categories.map(c => (c === oldName ? nv : c));
+              state.medicines = state.medicines.map(m => (m.type === oldName ? { ...m, type: nv } : m));
+
+              await persistState();
+              renderCategoryNav();
+              refreshAllViewsAfterDataChange();
+              showToast("分类重命名成�?);
+            }
+          });
+          // ok �?true 时已刷新；false 时无需操作
+          void ok;
+        });
+      });
+    }
+
+    function renderFormAdmin(){
+      const forms = Array.from(new Set(state.forms || [])).filter(Boolean).sort((a,b) => a.localeCompare(b,"zh-Hans-CN"));
+      if(!forms.length){
+        el.formAdminList.innerHTML = "";
+        el.formAdminEmpty.style.display = "block";
+        return;
+      }
+      el.formAdminEmpty.style.display = "none";
+
+      el.formAdminList.innerHTML = forms.map(name => {
+        const count = state.medicines.filter(m => (m.form || "") === name).length;
+        return `
+          <div class="medicine-admin-row" style="align-items:center;">
+            <div style="min-width:0;">
+              <div class="row-title">${escapeHtml(name)}</div>
+              <div class="row-sub"><span>药品数：${count}</span></div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-small" type="button" data-action="editform" data-name="${encodeURIComponent(name)}">重命�?/button>
+              <button class="btn btn-small btn-danger" type="button" data-action="delform" data-name="${encodeURIComponent(name)}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      el.formAdminList.querySelectorAll("button[data-action='delform']").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          let name = btn.getAttribute("data-name");
+          try{ name = decodeURIComponent(name); }catch(_){}
+          if(!name) return;
+          if(!confirm(`确认删除剂型�?{name}？（不会删除 medicines；将停止出现在下拉选项）`)) return;
+          setLoading(true, "删除剂型�?..");
+          try{
+            state.forms = state.forms.filter(f => f !== name);
+            await persistState();
+            refreshAllViewsAfterDataChange();
+            renderFormAdmin();
+            showToast("剂型已删�?);
+          }catch(err){
+            showToast(err?.message || "删除失败");
+          }finally{
+            setLoading(false);
+          }
+        });
+      });
+
+      el.formAdminList.querySelectorAll("button[data-action='editform']").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          let oldName = btn.getAttribute("data-name");
+          try{ oldName = decodeURIComponent(oldName); }catch(_){}
+          if(!oldName) return;
+
+          await openRenameModal({
+            title: "重命名剂�?,
+            initialValue: oldName,
+            confirmText: "保存",
+            onConfirm: async (newName) => {
+              const nv = (newName || "").trim();
+              if(!nv) throw new Error("新名称不能为�?);
+              if(nv === oldName) return;
+              if(state.forms.includes(nv)) throw new Error("该剂型已存在");
+
+              state.forms = state.forms.map(f => (f === oldName ? nv : f));
+              state.medicines = state.medicines.map(m => (m.form === oldName ? { ...m, form: nv } : m));
+              await persistState();
+              refreshAllViewsAfterDataChange();
+              renderFormAdmin();
+              showToast("剂型重命名成�?);
+            }
+          });
+        });
+      });
+    }
+
+    function renderSettingsUI(){
+      el.settingsName.value = state.settings.systemName || "药品管理系统";
+      const on = (state.settings.theme || "light") === "dark";
+      el.themeSwitch.classList.toggle("on", on);
+      el.themeSwitch.setAttribute("aria-checked", on ? "true" : "false");
+    }
+
+    /***********************
+     * Events
+     ***********************/
+    // Nav tabs
+    el.tabSearch.addEventListener("click", () => setActiveTab("search"));
+    el.tabList.addEventListener("click", () => {
+      setActiveTab("list");
+      renderCategoryNav();
+      renderMedicinesGrid(getFilteredMedicinesForCategory(), { attachHandlers: true });
+    });
+    el.tabProfile.addEventListener("click", () => {
+      setActiveTab("profile");
+      renderProfile();
+    });
+
+    // Category nav click
+    el.categoryNav.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest("button[data-cat]") : null;
+      if(!btn) return;
+      let cat = btn.getAttribute("data-cat");
+      if(!cat) return;
+      try{ cat = decodeURIComponent(cat); }catch(_){}
+      state.selectedCategory = cat;
+      renderCategoryNav();
+      renderMedicinesGrid(getFilteredMedicinesForCategory(), { attachHandlers: true });
+    });
+
+    // Search input
+    function debounce(fn, wait){
+      let t = null;
+      return function(...args){
+        clearTimeout(t);
+        t = setTimeout(() => fn.apply(this,args), wait);
+      };
+    }
+    el.searchInput.addEventListener("input", debounce(() => {
+      state.searchQuery = el.searchInput.value || "";
+      renderSearch();
+    }, 160));
+    el.btnSearchClear.addEventListener("click", () => {
+      el.searchInput.value = "";
+      state.searchQuery = "";
+      el.searchHint.textContent = "实时搜索�?..";
+      renderSearchResults([]);
+    });
+
+    // Login buttons
+    el.btnEmailLogin.addEventListener("click", signInEmail);
+    el.btnAnonymousLogin.addEventListener("click", signInAnonymous);
+    el.btnGoogleLogin.addEventListener("click", signInGoogleSimulated);
+    el.btnSignOut.addEventListener("click", signOut);
+    el.btnSignOut2 && el.btnSignOut2.addEventListener("click", signOut);
+
+    // Admin add
+    function openAddMedicine(){ openMedicineEditor({ mode:"add" }); }
+    el.btnAddMedicineTop.addEventListener("click", () => openAddMedicine());
+    el.btnOpenQuickAdd.addEventListener("click", () => openAddMedicine());
+    el.btnAddMedicineTop2.addEventListener("click", () => openAddMedicine());
+
+    // Admin medicine search
+    el.adminMedicineSearch.addEventListener("input", debounce(() => {
+      if(canAdmin()) renderAdminMedicines();
+    }, 160));
+    el.btnAdminSearchClear.addEventListener("click", () => {
+      el.adminMedicineSearch.value = "";
+      renderAdminMedicines();
+    });
+
+    // Category admin
+    el.btnAddCategory.addEventListener("click", async () => {
+      if(!canAdmin()) return;
+      const name = (el.newCategory.value || "").trim();
+      if(!name){
+        showToast("请输入分类名�?);
+        return;
+      }
+      if(state.categories.includes(name)){
+        showToast("分类已存�?);
+        return;
+      }
+      setLoading(true, "添加分类�?..");
+      try{
+        state.categories.push(name);
+        await persistState();
+        el.newCategory.value = "";
+        renderCategoryAdmin();
+        renderCategoryNav();
+        showToast("分类已添�?);
+      }catch(err){
+        showToast(err?.message || "添加失败");
+      }finally{
+        setLoading(false);
+      }
+    });
+
+    el.btnRefreshCategories.addEventListener("click", () => {
+      showToast("分类已由本地状态实时更�?);
+      renderCategoryAdmin();
+      renderCategoryNav();
+    });
+
+    // Form admin
+    el.btnAddForm.addEventListener("click", async () => {
+      if(!canAdmin()) return;
+      const name = (el.newForm.value || "").trim();
+      if(!name){
+        showToast("请输入剂型名�?);
+        return;
+      }
+      if(state.forms.includes(name)){
+        showToast("剂型已存�?);
+        return;
+      }
+      setLoading(true, "添加剂型�?..");
+      try{
+        state.forms.push(name);
+        await persistState();
+        el.newForm.value = "";
+        renderFormAdmin();
+        showToast("剂型已添�?);
+      }catch(err){
+        showToast(err?.message || "添加失败");
+      }finally{
+        setLoading(false);
+      }
+    });
+
+    el.btnRefreshForms.addEventListener("click", () => {
+      showToast("剂型已由本地状态实时更�?);
+      renderFormAdmin();
+    });
+
+    // Batch import
+    function renderBatchPreview(items){
+      const preview = (items || []).slice(0, 20);
+      if(!items.length){
+        el.batchPreviewList.innerHTML = `<div class="empty">未解析到有效行（至少需�?3 段：名称、剂型、分类）�?/div>`;
+        return;
+      }
+      el.batchPreviewList.innerHTML = preview.map((it, idx) => {
+        const tags = it.tags || [];
+        return `
+          <div class="medicine-admin-row">
+            <div style="min-width:0;">
+              <div class="row-title">${idx + 1}. ${escapeHtml(it.name)}</div>
+              <div class="row-sub">
+                <span>剂型�?{escapeHtml(it.form)}</span>
+                <span>分类�?{escapeHtml(it.type)}</span>
+              </div>
+              ${tags.length ? `<div class="hint" style="margin-top:8px;">标签�?{escapeHtml(tags.slice(0,6).join("�?) + (tags.length>6 ? "..." : ""))}</div>` : ``}
+            </div>
+          </div>
+        `;
+      }).join("");
+      if(items.length > 20){
+        el.batchPreviewList.innerHTML += `<div class="hint" style="margin-top:10px;">仅展示前 20 条，�?${items.length} 条�?/div>`;
+      }
+    }
+
+    let lastBatchParsed = [];
+    el.btnPreviewBatch.addEventListener("click", () => {
+      const items = parseBatchText(el.batchText.value || "");
+      lastBatchParsed = items;
+      renderBatchPreview(items);
+      showToast(`解析完成�?{items.length} 条`);
+    });
+
+    el.btnCommitBatch.addEventListener("click", async () => {
+      if(!canAdmin()){
+        showToast("仅管理员可导�?);
+        return;
+      }
+      const items = parseBatchText(el.batchText.value || "");
+      if(items.length === 0){
+        showToast("没有可导入的数据（请检查输入格式）�?);
+        return;
+      }
+      const max = 500;
+      const toImport = items.slice(0, max);
+      if(items.length > max) showToast(`输入过多，当前最多导�?${max} 条（其余已跳过）。`);
+
+      setLoading(true, `导入�?..�?{toImport.length} 条）`);
+      try{
+        for(const it of toImport){
+          if(it.type && !state.categories.includes(it.type)){
+            state.categories.push(it.type);
+          }
+          if(it.form && !state.forms.includes(it.form)){
+            state.forms.push(it.form);
+          }
+          state.medicines.unshift({
+            id: "med_" + uuid(),
+            name: it.name,
+            type: it.type,
+            form: it.form,
+            tags: Array.isArray(it.tags) ? it.tags : [],
+            image: it.image || "",
+            description: it.description || "",
+            createdAt: new Date().toISOString()
+          });
+        }
+        await persistState();
+        closeModal(); // no-op if not open
+        renderCategoryNav();
+        refreshAllViewsAfterDataChange();
+        showToast("导入成功");
+      }catch(err){
+        showToast(err?.message || "导入失败");
+      }finally{
+        setLoading(false);
+      }
+    });
+
+    el.btnLoadImportExample.addEventListener("click", () => {
+      el.batchText.value =
+        "阿莫西林 胶囊 抗生素\n" +
+        "布洛�?片剂 解热镇痛\n" +
+        "头孢克肟 分散�?抗生素\n" +
+        "奥美拉唑 肠溶�?胃药\n";
+      const items = parseBatchText(el.batchText.value || "");
+      lastBatchParsed = items;
+      renderBatchPreview(items);
+      showToast("示例已填�?);
+    });
+
+    // Settings
+    el.themeSwitch.addEventListener("click", () => {
+      if(!canAdmin()){
+        // 非管理员不保存全局设置，只做提�?
+        showToast("仅管理员可保存主题设置（本地预览不持久）");
+        return;
+      }
+      const on = !el.themeSwitch.classList.contains("on");
+      el.themeSwitch.classList.toggle("on", on);
+      el.themeSwitch.setAttribute("aria-checked", on ? "true" : "false");
+      setTheme(on ? "dark" : "light");
+    });
+    el.themeSwitch.addEventListener("keydown", (e) => {
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        el.themeSwitch.click();
+      }
+    });
+
+    el.btnSaveSettings.addEventListener("click", async () => {
+      if(!canAdmin()){
+        showToast("仅管理员可保存设�?);
+        return;
+      }
+      const systemName = (el.settingsName.value || "").trim();
+      if(!systemName){
+        showToast("系统名称不能为空");
+        return;
+      }
+      const theme = el.themeSwitch.classList.contains("on") ? "dark" : "light";
+      setLoading(true, "保存设置�?..");
+      try{
+        state.settings.systemName = systemName;
+        state.settings.theme = theme;
+        state.settings.updatedAt = new Date().toISOString();
+        await persistState();
+        el.systemName.textContent = state.settings.systemName;
+        setTheme(theme);
+        refreshAllViewsAfterDataChange();
+        showToast("保存成功");
+      }catch(err){
+        showToast(err?.message || "保存失败");
+      }finally{
+        setLoading(false);
+      }
+    });
+
+    // Data file actions
+    el.btnResetFromSeed.addEventListener("click", async () => {
+      setLoading(true, "重载种子�?..");
+      try{
+        const ok = await loadFromSeedFile();
+        if(ok) showToast("已重�?`data.json`�?);
+        else showToast("未能读取 `./data.json`，已使用内置默认数据�?);
+        await persistState();
+        refreshAllViewsAfterDataChange();
+      }catch(_){
+        showToast("重载失败");
+      }finally{
+        setLoading(false);
+      }
+    });
+
+    el.btnExportData.addEventListener("click", () => {
+      try{
+        const payload = {
+          version: state.version,
+          settings: state.settings,
+          categories: state.categories,
+          forms: state.forms,
+          medicines: state.medicines,
+          users: state.users
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "drug-app-data.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }catch(err){
+        showToast(err?.message || "导出失败");
+      }
+    });
+
+    el.btnImportData.addEventListener("click", () => el.fileImportEl.click());
+    el.fileImportEl.addEventListener("change", async () => {
+      const file = el.fileImportEl.files && el.fileImportEl.files[0];
+      if(!file) return;
+      setLoading(true, "导入�?..");
+      try{
+        const text = await file.text();
+        const obj = JSON.parse(text);
+        applyData(obj);
+        await persistState();
+        refreshAllViewsAfterDataChange();
+        showToast("导入成功");
+      }catch(err){
+        showToast("导入失败：JSON 格式不正�?);
+      }finally{
+        setLoading(false);
+        el.fileImportEl.value = "";
+      }
+    });
+
+    el.btnPickSaveFile.addEventListener("click", async () => {
+      if(!canAdmin()){
+        showToast("仅管理员可选择保存文件（写回权限）");
+        return;
+      }
+      if(!window.showOpenFilePicker || !window.showSaveFilePicker){
+        showToast("当前浏览器不支持文件读写API（仅能使�?localStorage/导出导入）�?);
+        return;
+      }
+      setLoading(true, "选择保存文件�?..");
+      try{
+        const [handle] = await window.showOpenFilePicker({
+          multiple: false,
+          types: [{ description: "JSON 数据文件", accept: { "application/json": [".json"] } }]
+        });
+        if(!handle) return;
+        state.saveFileHandle = handle;
+        state.saveFileName = handle.name || "已�?JSON 文件";
+        el.fileStatus.textContent = `已选择保存文件�?{state.saveFileName}（后续增删改会写回）`;
+        showToast("保存文件已选择");
+      }catch(err){
+        showToast("未选择保存文件");
+      }finally{
+        setLoading(false);
+      }
+    });
+
+    /***********************
+     * Init
+     ***********************/
+    async function init(){
+      // theme quick apply from cache/local
+      const cachedTheme = localStorage.getItem(CACHE_PREFIX + "theme");
+      if(cachedTheme === "dark" || cachedTheme === "light") setTheme(cachedTheme);
+
+      setLoading(true, "正在加载本地数据...");
+
+      // Load GitHub sync config (optional)
+      loadGitHubConfig();
+      applyGitHubStateToUI();
+
+      // 1) local cache first (fast)
+      const hasCache = loadFromLocalCache();
+      if(!hasCache){
+        applyData(DEFAULT_DATA);
+        saveToLocalCache();
+      }
+
+      // 2) try load from ./data.json (seed/update)
+      await loadFromSeedFile(); // if fails, keep local cache
+
+      // 3) optional: pull remote latest once (before session UI)
+      if(state.github.enabled){
+        try{
+          await githubPullNow();
+        }catch(err){
+          setGithubStatus(err?.message || "GitHub 拉取失败", true);
+        }
+      }
+
+      // 4) session
+      const sess = loadSession();
+      if(sess){
+        setLoading(false);
+        el.viewLogin.style.display = "none";
+        el.topbar.style.display = "block";
+        el.bottomNav.style.display = "block";
+        setRoleUI();
+        setActiveTab("search");
+        renderCategoryNav();
+        renderMedicinesGrid(getFilteredMedicinesForCategory(), { attachHandlers: true });
+        renderSearch();
+        renderProfile();
+      }else{
+        setLoading(false);
+        el.viewLogin.style.display = "block";
+        el.topbar.style.display = "none";
+        el.bottomNav.style.display = "none";
+
+        // auto login with remembered credentials
+        const remembered = loadRememberedCreds();
+        if(remembered && remembered.email && remembered.password){
+          el.email.value = remembered.email;
+          el.password.value = remembered.password;
+          if(el.rememberCreds) el.rememberCreds.checked = true;
+          const ok = await signInEmail();
+          if(ok) return;
+        }
+      }
+    }
+
+    // Search query initial from input
+    el.searchInput.addEventListener("focus", () => {
+      // no-op
+    });
+
+    // Initialize category selection
+    state.selectedCategory = "全部";
+    state.searchQuery = "";
+    el.searchInput.value = "";
+    el.searchHint.textContent = "实时搜索�?..";
+
+    init();
+  </script>
+</body>
+</html>
+
